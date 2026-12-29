@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/Danix29/pq-tls-lab/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Danix29/pq-tls-lab/actions/workflows/ci.yml/badge.svg?style=flat-square"></a>
-  <a href="https://github.com/Danix29/pq-tls-lab/releases/tag/v1.2.0"><img alt="Release v1.2.0" src="https://img.shields.io/badge/release-v1.2.0-1f6feb?style=flat-square"></a>
+  <a href="https://github.com/Danix29/pq-tls-lab/releases/tag/v1.3.0"><img alt="Release v1.3.0" src="https://img.shields.io/badge/release-v1.3.0-1f6feb?style=flat-square"></a>
   <img alt="OpenSSL 3.5+" src="https://img.shields.io/badge/OpenSSL-3.5%2B-721412?style=flat-square">
   <img alt="Python 3.11+, standard library only" src="https://img.shields.io/badge/python-3.11%2B%20%C2%B7%20stdlib%20only-3776ab?style=flat-square">
   <img alt="FIPS 203 / 204" src="https://img.shields.io/badge/NIST-FIPS%20203%20%C2%B7%20FIPS%20204-555?style=flat-square">
@@ -29,7 +29,7 @@
 >
 > 1. **Hybrid key exchange is cheap and fixed.** `X25519` → `X25519MLKEM768` adds **+1,176 B** to the client and **+1,088 B** to the server, regardless of certificate type (identical on Windows 3.5.6 and Linux 3.5.10).
 > 2. **Authentication is where the bytes are.** With `X25519`, the server sends **756 B** with `ECDSA P-256` vs **9,119 B** with `ML-DSA-65` (**12.1×** more) on a self-signed leaf alone.
-> 3. **A single intermediate CA pushes `ML-DSA-65` past TCP `IW10` — costing +1 full RTT.** Leaf + 1 `ML-DSA-65` intermediate sends **15,837 B** (+5,630 B, 12 wire MSS segments). Over an emulated **100 ms RTT** link (`MTU 1500`, real kernel TCP), `ML-DSA-65 (leaf)` finishes in **208.0 ms** (2 RTTs, 1 burst) while `ML-DSA-65 (+1 CA)` jumps to **306.6 ms** (3 RTTs, 2 bursts, **+98.6 ms**).
+> 3. **A single intermediate CA pushes `ML-DSA-65` past TCP `IW10` — costing +1 full RTT.** Leaf + 1 `ML-DSA-65` intermediate sends **15,837 B** (+5,630 B, 12 wire MSS segments). Over an emulated **100 ms RTT** link (`MTU 1500`, real kernel TCP), `ML-DSA-65 (leaf)` finishes in **208.0 ms** (2 RTTs, 1 burst) while `ML-DSA-65 (+1 CA)` jumps to **306.6 ms** (3 RTTs, 2 bursts, **+98.5 ms**).
 > 4. **`ClientHello` crosses segment limits before the server does.** `X25519MLKEM768` (`1,388 B`) fits in 1 IPv4 Ethernet segment (`1,448 B` effective MSS) but exceeds IPv6 minimum-MTU MSS (`1,220 B`), while CNSA 2.0's `MLKEM1024` (`1,740 B`) and `SecP384r1MLKEM1024` (`1,837 B`) require **2 segments** even on IPv4 Ethernet.
 
 In short: post-quantum key exchange is cheap enough to deploy today; post-quantum *authentication*
@@ -68,10 +68,13 @@ docker run --rm -v "$PWD/results:/lab/results" pq-tls-lab \
 
 ```bash
 git clone https://github.com/Danix29/pq-tls-lab && cd pq-tls-lab
-python3 -m unittest -v                                   # 22 tests: parsers, charts, FIPS/chain E2E
+python3 -m unittest -v                                   # 34 tests: parsers, stats, CSV, integrity, charts, FIPS/chain E2E
 python3 -m pqtls --warmup 1 --out results/my-run.json    # full matrix
 python3 -m pqtls.chains --out results/my-chains.json     # Root -> Intermediate(s) -> Leaf vs IW10
-python3 -m pqtls.plot results/my-run.json docs/ --chains results/my-chains.json
+python3 -m pqtls.stats --wan results/linux-openssl-3.5.10-wan.json --matrix results/linux-openssl-3.5.10.json
+python3 -m pqtls.export results/linux-openssl-3.5.10.json --out matrix.csv
+python3 -m pqtls.plot results/my-run.json docs/ --chains results/my-chains.json \
+  --wan results/linux-openssl-3.5.10-wan.json --rustls results/linux-openssl-vs-rustls.json
 ```
 
 Useful CLI flags on `python3 -m pqtls`:
@@ -124,6 +127,21 @@ Note the subtle result on `ML-DSA-65 leaf + ECDSA CA`: replacing the self-signat
 leaf certificate with an ECDSA signature removes 3,164 B from the leaf itself, so adding a 422 B
 ECDSA intermediate results in **2,737 B less** than a self-signed ML-DSA-65 leaf.
 
+### Does RFC 8879 certificate compression rescue `IW10`? No.
+
+Measured by [`scripts/cert_compression_check.py`](scripts/cert_compression_check.py) on real OpenSSL 3.5.10 DER chains (raw data: [`results/linux-openssl-3.5.10-compression.json`](results/linux-openssl-3.5.10-compression.json) · [`results/linux-openssl-3.5.10-compression.md`](results/linux-openssl-3.5.10-compression.md)):
+
+| Chain scenario | DER bytes | Entropy (bits/B) | `zlib-9` (savings) | `LZMA` (savings) | Est. flight w/ `zlib` | `IW10` (14,600 B) |
+|---|--:|--:|--:|--:|--:|---|
+| ECDSA P-256 (+1 CA) | 885 | 6.978 | 672 B (24.1%) | 716 B (19.1%) | 2,128 B | Fits |
+| Ed25519 (+1 CA) | 757 | 6.851 | 576 B (23.9%) | 624 B (17.6%) | 2,024 B | Fits |
+| RSA-2048 (+1 CA) | 1,677 | 7.583 | 1,489 B (11.2%) | 1,500 B (10.6%) | 3,129 B | Fits |
+| **ML-DSA-65 (+1 CA)** | **11,135** | **7.976** | **10,953 B (1.6%)** | **11,084 B (0.5%)** | **15,646 B** | **Exceeds (+1,046 B)** |
+| **ML-DSA-65 (+2 CAs)** | **16,692** | **7.981** | **16,290 B (2.4%)** | **16,468 B (1.3%)** | **21,005 B** | **Exceeds (+6,405 B)** |
+| **ML-DSA-87 (+1 CA)** | **15,051** | **7.984** | **14,894 B (1.0%)** | **15,064 B (-0.1%)** | **20,905 B** | **Exceeds (+6,305 B)** |
+
+Because ML-DSA public keys and signatures are nearly uniform random bytes (~`7.98` of `8.00` bits/byte Shannon entropy), RFC 8879 `zlib` trims only **1.0–2.4%** — leaving `ML-DSA-65 (+1 CA)` **1,046 B over `IW10`**. (Estimate accounts for RFC 8879's +5 B framing inside `CompressedCertificate`.)
+
 ## ClientHello vs MTU & TCP segment captures
 
 <picture>
@@ -169,7 +187,8 @@ Measured with **real Linux kernel TCP** inside paired `ip netns` namespaces conn
 | **ML-DSA-87 · X25519MLKEM768 (+1 CA)** | 12.3 ms | **87.3 ms** | **308.5 ms** | **2** | **15** | **188.9 (192.6) ms** |
 
 What the wire confirms:
-- **Exact +1 RTT cliff across `IW10`:** at 25 ms RTT, latency jumps `60.6 → 83.4 ms` (`+22.8 ms`); at 100 ms RTT, it jumps `208.0 → 306.6 ms` (`+98.6 ms`); at 60 ms RTT (1% loss), the median jumps `128.1 → 186.9 ms` (`+58.8 ms`).
+- **Exact +1 RTT cliff across `IW10`:** at 25 ms RTT, latency jumps `60.6 → 83.4 ms` (`+22.9 ms`); at 100 ms RTT, it jumps `208.0 → 306.6 ms` (`+98.5 ms`); at 60 ms RTT (1% loss), the median jumps `128.1 → 186.9 ms` (`+58.8 ms`).
+- **Nonparametric significance (`python3 -m pqtls.stats`):** `ML-DSA-65 (leaf)` vs `ML-DSA-65 (+1 CA)` yields Mann–Whitney `U = 0.0, p = 0.0088, r = -1.00` at 25 ms (`95% CI: 57.3–64.9` vs `82.9–84.2 ms`), `U = 0.0, p = 0.0090, r = -1.00` at 100 ms (`207.1–213.1` vs `306.0–307.1 ms`), and `U = 115.0, p = 0.0001, r = -0.63` at 60 ms / 1% loss (`n = 25` each; `127.3–131.8` vs `186.3–187.2 ms`).
 - **1-second TCP RTO tails under 1% loss:** with `25` seeded trials, the 2-segment `MLKEM1024` `ClientHello` hit 3 RTO timeouts (`1,145.6–1,148.8 ms`, pushing `p90` to `1,145.6 ms`), and `ML-DSA-65 (+1 CA)` hit 2 RTOs (max `1,214.6 ms`, `13` total drops vs `3` on `ECDSA + X25519MLKEM768`).
 - **No `sch_netem` required** — reproduce in one command:
   ```bash
@@ -293,6 +312,11 @@ Server byte totals match the Linux OpenSSL 3.5.10 run byte-for-byte on every fix
 
 ### Stack comparison: OpenSSL 3.5.10 vs `rustls 0.23` (`aws-lc-rs`)
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/stack-comparison-dark.svg">
+  <img alt="Paired horizontal bar chart comparing OpenSSL 3.5.10 and rustls 0.23.49 (aws-lc-rs) handshake throughput across 10 shared signature and group pairs, showing 1.42x to 1.76x speedup for rustls." src="docs/stack-comparison-light.svg" width="100%">
+</picture>
+
 29 Dec 2026 · Same OpenSSL 3.5.10 `s_server` (`--network host`, `Root CA -> Leaf` chain with
 `SAN=DNS:localhost,IP:127.0.0.1`) · 1 warmup + 3 × 2 s per row ·
 `rustls 0.23.49` + `aws-lc-rs 1.20.0` (release binary).
@@ -342,7 +366,9 @@ pqtls/
   latency.py             s_time throughput pinned via validated OPENSSL_CONF
   bench.py               CLI: matrix, --warmup, --bytes-only, --intermediates, JSON/MD
   chains.py              curated homogeneous, mixed & deep chain matrix vs IW10
-  plot.py                5 light/dark SVG chart sets (stdlib only)
+  stats.py               nonparametric IQR, CV, bootstrap 95% CI, Mann–Whitney U
+  export.py              RFC 4180 CSV exporter for all JSON result schemas
+  plot.py                6 light/dark SVG chart sets (stdlib only)
 rust/
   Cargo.toml             pqtls-rustls-client (rustls 0.23 + aws-lc-rs)
   src/main.rs            single-group TLS 1.3 client with offline ClientHello unit tests
@@ -350,10 +376,12 @@ scripts/
   netem_capture.py       Docker bridge tcpdump capture, stdlib PCAP parser, optional netem
   wan_bench.py           L3 /dev/net/tun + ip netns WAN RTT & loss benchmark (no netem needed)
   compare_rustls.py      side-by-side OpenSSL 3.5.10 vs rustls 0.23 benchmark
-tests/                   27 unit & integration tests (FIPS 203/204, chains, WAN, plots)
-results/                 Linux 3.5.10 (matrix, chains, TCP segs, WAN, rustls) & Windows 3.5.6
-docs/                    10 generated SVGs (light/dark) & social preview
-Dockerfile               reproducible Alpine 3.22 + OpenSSL 3.5 container
+  cert_compression_check.py  Shannon entropy & RFC 8879 zlib/LZMA chain compression check
+tests/                   unit, stats, integrity & integration tests (FIPS 203/204, chains, WAN, plots)
+results/                 Linux 3.5.10 (matrix, chains, compression, TCP segs, WAN, rustls) & Windows 3.5.6
+docs/                    12 generated SVGs (light/dark) & social preview
+Makefile                 lint, test, rust-test, stats, charts & docker targets
+Dockerfile               reproducible Alpine 3.22 + OpenSSL 3.5 container (bundles results/)
 docker-compose.netem.yml two-container MTU-1500 bridge setup
 pyproject.toml           PEP 621 metadata, `pqtls` entry point, ruff & mypy --strict config
 ```
@@ -366,6 +394,7 @@ pyproject.toml           PEP 621 metadata, `pqtls` entry point, ruff & mypy --st
 - [x] Packet captures (pcap) & wire-MSS TCP segment counting on an MTU-1500 Docker bridge
 - [x] Emulated WAN RTT & packet-loss dataset confirming the `IW10` extra-RTT cliff (L3 `/dev/net/tun` + `ip netns`)
 - [x] A Rust client on `rustls` (`aws-lc-rs`), to compare stacks
+- [x] RFC 8879 certificate-compression negative result & nonparametric bootstrap/Mann–Whitney U statistics
 
 ## References
 
@@ -378,7 +407,7 @@ pyproject.toml           PEP 621 metadata, `pqtls` entry point, ruff & mypy --st
 7. IETF, **RFC 6928**, *Increasing TCP's Initial Window*. https://www.rfc-editor.org/rfc/rfc6928
 8. OpenSSL, **3.5 release notes** (`ML-KEM`, `ML-DSA`, `SLH-DSA`, default `X25519MLKEM768`). https://github.com/openssl/openssl/blob/openssl-3.5/NEWS.md
 
-Companion study notes: **[pqc-notes](https://github.com/Danix29/pqc-notes)** ([01: standardization](https://github.com/Danix29/pqc-notes/blob/main/notes/01-standardization-status.md) · [02: HNDL & agility](https://github.com/Danix29/pqc-notes/blob/main/notes/02-hndl-and-crypto-agility.md) · [03: Module-LWE](https://github.com/Danix29/pqc-notes/blob/main/notes/03-lwe-and-module-lwe.md) · [04: side channels](https://github.com/Danix29/pqc-notes/blob/main/notes/04-side-channels-mlkem-mldsa.md) · [05: HQC & diversity](https://github.com/Danix29/pqc-notes/blob/main/notes/05-hqc-and-assumption-diversity.md)).
+Companion study notes: **[pqc-notes](https://github.com/Danix29/pqc-notes)** ([01: standardization](https://github.com/Danix29/pqc-notes/blob/main/notes/01-standardization-status.md) · [02: HNDL & agility](https://github.com/Danix29/pqc-notes/blob/main/notes/02-hndl-and-crypto-agility.md) · [03: Module-LWE](https://github.com/Danix29/pqc-notes/blob/main/notes/03-lwe-and-module-lwe.md) · [04: side channels](https://github.com/Danix29/pqc-notes/blob/main/notes/04-side-channels-mlkem-mldsa.md) · [05: HQC & diversity](https://github.com/Danix29/pqc-notes/blob/main/notes/05-hqc-and-assumption-diversity.md) · [06: PQ-TLS & MTC](https://github.com/Danix29/pqc-notes/blob/main/notes/06-pq-tls-and-merkle-tree-certs.md)).
 
 ## Security and license
 

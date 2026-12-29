@@ -20,7 +20,7 @@ jobs:
       - name: Lint and type-check
         run: |
           ruff check pqtls tests scripts
-          mypy pqtls
+          mypy pqtls scripts
 
   test:
     # Alpine 3.22 ships OpenSSL 3.5, the first release with ML-KEM/ML-DSA in the default provider.
@@ -55,5 +55,9 @@ jobs:
             rust/target/
           key: ${{ runner.os }}-cargo-${{ hashFiles('rust/Cargo.lock') }}
           restore-keys: ${{ runner.os }}-cargo-
+      - name: Check formatting and lints
+        run: |
+          cargo fmt --manifest-path rust/Cargo.toml -- --check
+          cargo clippy --manifest-path rust/Cargo.toml --all-targets -- -D warnings
       - name: Test rustls client
         run: cargo test --manifest-path rust/Cargo.toml

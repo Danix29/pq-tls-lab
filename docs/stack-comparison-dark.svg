@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="548" viewBox="0 0 760 548" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" role="img" aria-label="Throughput comparison between OpenSSL 3.5 and rustls (aws-lc-rs) in handshakes per second">
+<rect width="760" height="548" fill="#0d1117"/>
+<text x="20" y="30" font-size="16" font-weight="600" fill="#f0f6fc">Stack comparison: OpenSSL vs rustls (aws-lc-rs)</text>
+<text x="20" y="50" font-size="12" fill="#9198a1">Same OpenSSL 3.5 s_server, loopback (3 runs × 2 s after warmup). Bar = median; whisker = min–max.</text>
+<rect x="20" y="64" width="10" height="10" rx="2" fill="#3987e5"/>
+<text x="35" y="73" font-size="12" fill="#f0f6fc">OpenSSL 3.5 client (s_time)</text>
+<rect x="225" y="64" width="10" height="10" rx="2" fill="#199e70"/>
+<text x="240" y="73" font-size="12" fill="#f0f6fc">rustls 0.23 (aws-lc-rs)</text>
+<line x1="212.0" y1="94" x2="212.0" y2="514" stroke="#3d444d" stroke-width="1"/>
+<text x="212.0" y="530" font-size="11" fill="#9198a1" text-anchor="middle">0</text>
+<line x1="303.2" y1="94" x2="303.2" y2="514" stroke="#3d444d" stroke-width="1"/>
+<text x="303.2" y="530" font-size="11" fill="#9198a1" text-anchor="middle">200</text>
+<line x1="394.4" y1="94" x2="394.4" y2="514" stroke="#3d444d" stroke-width="1"/>
+<text x="394.4" y="530" font-size="11" fill="#9198a1" text-anchor="middle">400</text>
+<line x1="485.6" y1="94" x2="485.6" y2="514" stroke="#3d444d" stroke-width="1"/>
+<text x="485.6" y="530" font-size="11" fill="#9198a1" text-anchor="middle">600</text>
+<line x1="576.8" y1="94" x2="576.8" y2="514" stroke="#3d444d" stroke-width="1"/>
+<text x="576.8" y="530" font-size="11" fill="#9198a1" text-anchor="middle">800</text>
+<line x1="668.0" y1="94" x2="668.0" y2="514" stroke="#3d444d" stroke-width="1"/>
+<text x="668.0" y="530" font-size="11" fill="#9198a1" text-anchor="middle">1,000</text>
+<text x="668" y="545" font-size="11" fill="#9198a1" text-anchor="end">handshakes / s</text>
+<text x="202" y="122" font-size="11" fill="#f0f6fc" text-anchor="end">ecdsa-p256 · X25519</text>
+<rect x="212" y="104" width="235.1" height="12" rx="2" fill="#3987e5"><title>ecdsa-p256 · X25519 (OpenSSL): 515.6 hs/s (min 514.7, max 518.1)</title></rect>
+<line x1="446.7" y1="110" x2="448.3" y2="110" stroke="#f0f6fc" stroke-width="1.5"><title>ecdsa-p256 · X25519 (OpenSSL): 515.6 hs/s (min 514.7, max 518.1)</title></line>
+<text x="454.3" y="114" font-size="10" font-weight="400" fill="#9198a1">516</text>
+<rect x="212" y="120" width="356.9" height="12" rx="2" fill="#199e70"><title>ecdsa-p256 · X25519 (rustls): 782.8 hs/s (min 716.1, max 797.5)</title></rect>
+<line x1="538.6" y1="126" x2="575.7" y2="126" stroke="#f0f6fc" stroke-width="1.5"><title>ecdsa-p256 · X25519 (rustls): 782.8 hs/s (min 716.1, max 797.5)</title></line>
+<text x="581.7" y="130" font-size="10" font-weight="600" fill="#f0f6fc">783 (1.52×)</text>
+<text x="202" y="164" font-size="11" fill="#f0f6fc" text-anchor="end">ecdsa-p256 · secp256r1</text>
+<rect x="212" y="146" width="238.5" height="12" rx="2" fill="#3987e5"><title>ecdsa-p256 · secp256r1 (OpenSSL): 522.9 hs/s (min 510.0, max 527.7)</title></rect>
+<line x1="444.6" y1="152" x2="452.6" y2="152" stroke="#f0f6fc" stroke-width="1.5"><title>ecdsa-p256 · secp256r1 (OpenSSL): 522.9 hs/s (min 510.0, max 527.7)</title></line>
+<text x="458.6" y="156" font-size="10" font-weight="400" fill="#9198a1">523</text>
+<rect x="212" y="162" width="358.7" height="12" rx="2" fill="#199e70"><title>ecdsa-p256 · secp256r1 (rustls): 786.5 hs/s (min 778.1, max 801.8)</title></rect>
+<line x1="566.8" y1="168" x2="577.6" y2="168" stroke="#f0f6fc" stroke-width="1.5"><title>ecdsa-p256 · secp256r1 (rustls): 786.5 hs/s (min 778.1, max 801.8)</title></line>
+<text x="583.6" y="172" font-size="10" font-weight="600" fill="#f0f6fc">787 (1.50×)</text>
+<text x="202" y="206" font-size="11" fill="#f0f6fc" text-anchor="end">ecdsa-p256 · X25519MLKEM768</text>
+<rect x="212" y="188" width="198.8" height="12" rx="2" fill="#3987e5"><title>ecdsa-p256 · X25519MLKEM768 (OpenSSL): 435.9 hs/s (min 432.8, max 448.2)</title></rect>
+<line x1="409.3" y1="194" x2="416.4" y2="194" stroke="#f0f6fc" stroke-width="1.5"><title>ecdsa-p256 · X25519MLKEM768 (OpenSSL): 435.9 hs/s (min 432.8, max 448.2)</title></line>
+<text x="422.4" y="198" font-size="10" font-weight="400" fill="#9198a1">436</text>
+<rect x="212" y="204" width="298.2" height="12" rx="2" fill="#199e70"><title>ecdsa-p256 · X25519MLKEM768 (rustls): 653.8 hs/s (min 624.5, max 666.6)</title></rect>
+<line x1="496.8" y1="210" x2="516.0" y2="210" stroke="#f0f6fc" stroke-width="1.5"><title>ecdsa-p256 · X25519MLKEM768 (rustls): 653.8 hs/s (min 624.5, max 666.6)</title></line>
+<text x="522.0" y="214" font-size="10" font-weight="600" fill="#f0f6fc">654 (1.50×)</text>
+<text x="202" y="248" font-size="11" fill="#f0f6fc" text-anchor="end">ecdsa-p256 · SecP256r1MLKEM768</text>
+<rect x="212" y="230" width="196.5" height="12" rx="2" fill="#3987e5"><title>ecdsa-p256 · SecP256r1MLKEM768 (OpenSSL): 431.0 hs/s (min 413.4, max 445.2)</title></rect>
+<line x1="400.5" y1="236" x2="415.0" y2="236" stroke="#f0f6fc" stroke-width="1.5"><title>ecdsa-p256 · SecP256r1MLKEM768 (OpenSSL): 431.0 hs/s (min 413.4, max 445.2)</title></line>
+<text x="421.0" y="240" font-size="10" font-weight="400" fill="#9198a1">431</text>
+<rect x="212" y="246" width="278.7" height="12" rx="2" fill="#199e70"><title>ecdsa-p256 · SecP256r1MLKEM768 (rustls): 611.2 hs/s (min 576.5, max 630.6)</title></rect>
+<line x1="474.9" y1="252" x2="499.6" y2="252" stroke="#f0f6fc" stroke-width="1.5"><title>ecdsa-p256 · SecP256r1MLKEM768 (rustls): 611.2 hs/s (min 576.5, max 630.6)</title></line>
+<text x="505.6" y="256" font-size="10" font-weight="600" fill="#f0f6fc">611 (1.42×)</text>
+<text x="202" y="290" font-size="11" fill="#f0f6fc" text-anchor="end">ecdsa-p256 · SecP384r1MLKEM1024</text>
+<rect x="212" y="272" width="98.3" height="12" rx="2" fill="#3987e5"><title>ecdsa-p256 · SecP384r1MLKEM1024 (OpenSSL): 215.5 hs/s (min 213.2, max 218.9)</title></rect>
+<line x1="309.2" y1="278" x2="311.8" y2="278" stroke="#f0f6fc" stroke-width="1.5"><title>ecdsa-p256 · SecP384r1MLKEM1024 (OpenSSL): 215.5 hs/s (min 213.2, max 218.9)</title></line>
+<text x="317.8" y="282" font-size="10" font-weight="400" fill="#9198a1">216</text>
+<rect x="212" y="288" width="162.2" height="12" rx="2" fill="#199e70"><title>ecdsa-p256 · SecP384r1MLKEM1024 (rustls): 355.6 hs/s (min 336.6, max 361.0)</title></rect>
+<line x1="365.5" y1="294" x2="376.6" y2="294" stroke="#f0f6fc" stroke-width="1.5"><title>ecdsa-p256 · SecP384r1MLKEM1024 (rustls): 355.6 hs/s (min 336.6, max 361.0)</title></line>
+<text x="382.6" y="298" font-size="10" font-weight="600" fill="#f0f6fc">356 (1.65×)</text>
+<text x="202" y="332" font-size="11" fill="#f0f6fc" text-anchor="end">ed25519 · X25519</text>
+<rect x="212" y="314" width="240.9" height="12" rx="2" fill="#3987e5"><title>ed25519 · X25519 (OpenSSL): 528.2 hs/s (min 520.1, max 545.7)</title></rect>
+<line x1="449.1" y1="320" x2="460.8" y2="320" stroke="#f0f6fc" stroke-width="1.5"><title>ed25519 · X25519 (OpenSSL): 528.2 hs/s (min 520.1, max 545.7)</title></line>
+<text x="466.8" y="324" font-size="10" font-weight="400" fill="#9198a1">528</text>
+<rect x="212" y="330" width="383.7" height="12" rx="2" fill="#199e70"><title>ed25519 · X25519 (rustls): 841.5 hs/s (min 824.1, max 873.5)</title></rect>
+<line x1="587.8" y1="336" x2="610.3" y2="336" stroke="#f0f6fc" stroke-width="1.5"><title>ed25519 · X25519 (rustls): 841.5 hs/s (min 824.1, max 873.5)</title></line>
+<text x="616.3" y="340" font-size="10" font-weight="600" fill="#f0f6fc">841 (1.59×)</text>
+<text x="202" y="374" font-size="11" fill="#f0f6fc" text-anchor="end">ed25519 · secp256r1</text>
+<rect x="212" y="356" width="234.4" height="12" rx="2" fill="#3987e5"><title>ed25519 · secp256r1 (OpenSSL): 514.0 hs/s (min 485.2, max 525.2)</title></rect>
+<line x1="433.2" y1="362" x2="451.5" y2="362" stroke="#f0f6fc" stroke-width="1.5"><title>ed25519 · secp256r1 (OpenSSL): 514.0 hs/s (min 485.2, max 525.2)</title></line>
+<text x="457.5" y="366" font-size="10" font-weight="400" fill="#9198a1">514</text>
+<rect x="212" y="372" width="355.4" height="12" rx="2" fill="#199e70"><title>ed25519 · secp256r1 (rustls): 779.4 hs/s (min 763.6, max 815.9)</title></rect>
+<line x1="560.2" y1="378" x2="584.0" y2="378" stroke="#f0f6fc" stroke-width="1.5"><title>ed25519 · secp256r1 (rustls): 779.4 hs/s (min 763.6, max 815.9)</title></line>
+<text x="590.0" y="382" font-size="10" font-weight="600" fill="#f0f6fc">779 (1.52×)</text>
+<text x="202" y="416" font-size="11" fill="#f0f6fc" text-anchor="end">ed25519 · X25519MLKEM768</text>
+<rect x="212" y="398" width="187.6" height="12" rx="2" fill="#3987e5"><title>ed25519 · X25519MLKEM768 (OpenSSL): 411.3 hs/s (min 408.3, max 425.8)</title></rect>
+<line x1="398.2" y1="404" x2="406.2" y2="404" stroke="#f0f6fc" stroke-width="1.5"><title>ed25519 · X25519MLKEM768 (OpenSSL): 411.3 hs/s (min 408.3, max 425.8)</title></line>
+<text x="412.2" y="408" font-size="10" font-weight="400" fill="#9198a1">411</text>
+<rect x="212" y="414" width="317.1" height="12" rx="2" fill="#199e70"><title>ed25519 · X25519MLKEM768 (rustls): 695.4 hs/s (min 675.9, max 702.1)</title></rect>
+<line x1="520.2" y1="420" x2="532.2" y2="420" stroke="#f0f6fc" stroke-width="1.5"><title>ed25519 · X25519MLKEM768 (rustls): 695.4 hs/s (min 675.9, max 702.1)</title></line>
+<text x="538.2" y="424" font-size="10" font-weight="600" fill="#f0f6fc">695 (1.69×)</text>
+<text x="202" y="458" font-size="11" fill="#f0f6fc" text-anchor="end">ed25519 · SecP256r1MLKEM768</text>
+<rect x="212" y="440" width="180.3" height="12" rx="2" fill="#3987e5"><title>ed25519 · SecP256r1MLKEM768 (OpenSSL): 395.3 hs/s (min 394.7, max 409.1)</title></rect>
+<line x1="392.0" y1="446" x2="398.6" y2="446" stroke="#f0f6fc" stroke-width="1.5"><title>ed25519 · SecP256r1MLKEM768 (OpenSSL): 395.3 hs/s (min 394.7, max 409.1)</title></line>
+<text x="404.6" y="450" font-size="10" font-weight="400" fill="#9198a1">395</text>
+<rect x="212" y="456" width="291.7" height="12" rx="2" fill="#199e70"><title>ed25519 · SecP256r1MLKEM768 (rustls): 639.6 hs/s (min 632.3, max 650.1)</title></rect>
+<line x1="500.3" y1="462" x2="508.5" y2="462" stroke="#f0f6fc" stroke-width="1.5"><title>ed25519 · SecP256r1MLKEM768 (rustls): 639.6 hs/s (min 632.3, max 650.1)</title></line>
+<text x="514.5" y="466" font-size="10" font-weight="600" fill="#f0f6fc">640 (1.62×)</text>
+<text x="202" y="500" font-size="11" fill="#f0f6fc" text-anchor="end">ed25519 · SecP384r1MLKEM1024</text>
+<rect x="212" y="482" width="94.5" height="12" rx="2" fill="#3987e5"><title>ed25519 · SecP384r1MLKEM1024 (OpenSSL): 207.3 hs/s (min 203.9, max 209.8)</title></rect>
+<line x1="305.0" y1="488" x2="307.7" y2="488" stroke="#f0f6fc" stroke-width="1.5"><title>ed25519 · SecP384r1MLKEM1024 (OpenSSL): 207.3 hs/s (min 203.9, max 209.8)</title></line>
+<text x="313.7" y="492" font-size="10" font-weight="400" fill="#9198a1">207</text>
+<rect x="212" y="498" width="166.6" height="12" rx="2" fill="#199e70"><title>ed25519 · SecP384r1MLKEM1024 (rustls): 365.4 hs/s (min 356.7, max 374.1)</title></rect>
+<line x1="374.7" y1="504" x2="382.6" y2="504" stroke="#f0f6fc" stroke-width="1.5"><title>ed25519 · SecP384r1MLKEM1024 (rustls): 365.4 hs/s (min 356.7, max 374.1)</title></line>
+<text x="388.6" y="508" font-size="10" font-weight="600" fill="#f0f6fc">365 (1.76×)</text>
+</svg>

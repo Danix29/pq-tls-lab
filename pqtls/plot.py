@@ -690,6 +690,111 @@ def wan_latency_svg(wan_data: dict[str, Any], theme: str) -> str:
     return "\n".join(out) + "\n"
 
 
+def stack_comparison_svg(rustls_data: dict[str, Any], theme: str) -> str:
+    """Render paired OpenSSL 3.5 vs rustls throughput (median + min–max) with speedup ratios."""
+    t = THEMES[theme]
+    rows: list[dict[str, Any]] = list(rustls_data["results"])
+    env: dict[str, Any] = rustls_data.get("environment") or {}
+
+    left, right, top = 212, 92, 100
+    row_h, group_gap = 16, 10
+    plot_w = W - left - right
+
+    max_rate = 0.0
+    for r in rows:
+        max_rate = max(
+            max_rate,
+            float(r["openssl"]["max_per_second"]),
+            float(r["rustls"]["max_per_second"]),
+        )
+    step = 200 if max_rate <= 1600 else 500
+    xmax = max(step, (int(max_rate) // step + 1) * step)
+    sx = plot_w / xmax
+
+    group_h = 2 * row_h
+    rows_h = len(rows) * group_h + max(0, len(rows) - 1) * group_gap
+    height = top + rows_h + 38
+
+    openssl_ver = " ".join(str(env.get("openssl", "OpenSSL 3.5")).split()[:2])
+    rustls_ver = str(env.get("rustls", "rustls 0.23"))
+    subtitle = (
+        f"Same {openssl_ver} s_server, loopback (3 runs × 2 s after warmup). "
+        "Bar = median; whisker = min–max."
+    )
+    out = _header(
+        W, height, t["surface"],
+        "Throughput comparison between OpenSSL 3.5 and rustls (aws-lc-rs) in handshakes per second",
+        "Stack comparison: OpenSSL vs rustls (aws-lc-rs)",
+        subtitle, t["text"], t["muted"],
+    )
+
+    c_ossl, c_rust = t["series"][0], t["series"][2]
+    out.append(f'<rect x="20" y="64" width="10" height="10" rx="2" fill="{c_ossl}"/>')
+    out.append(
+        f'<text x="35" y="73" font-size="12" fill="{t["text"]}">'
+        f"{escape(openssl_ver)} client (s_time)</text>"
+    )
+    out.append(f'<rect x="225" y="64" width="10" height="10" rx="2" fill="{c_rust}"/>')
+    out.append(
+        f'<text x="240" y="73" font-size="12" fill="{t["text"]}">'
+        f"{escape(rustls_ver)} (aws-lc-rs)</text>"
+    )
+
+    axis_y = top + rows_h + 4
+    for v in range(0, xmax + 1, step):
+        x = left + v * sx
+        out.append(
+            f'<line x1="{x:.1f}" y1="{top - 6}" x2="{x:.1f}" y2="{axis_y}" '
+            f'stroke="{t["grid"]}" stroke-width="1"/>'
+        )
+        out.append(
+            f'<text x="{x:.1f}" y="{axis_y + 16}" font-size="11" fill="{t["muted"]}" '
+            f'text-anchor="middle">{v:,}</text>'
+        )
+    out.append(
+        f'<text x="{left + plot_w}" y="{axis_y + 31}" font-size="11" fill="{t["muted"]}" '
+        f'text-anchor="end">handshakes / s</text>'
+    )
+
+    y = top + 4
+    for r in rows:
+        lbl = f"{r['signature']} · {r['group']}"
+        o, ru = r["openssl"], r["rustls"]
+        ratio = float(ru["median_per_second"]) / float(o["median_per_second"])
+        out.append(
+            f'<text x="{left - 10}" y="{y + row_h + 2}" font-size="11" '
+            f'fill="{t["text"]}" text-anchor="end">{escape(lbl)}</text>'
+        )
+        for idx, (entry, color, stack_name) in enumerate(
+            ((o, c_ossl, "OpenSSL"), (ru, c_rust, "rustls"))
+        ):
+            ry = y + idx * row_h
+            lo = float(entry["min_per_second"])
+            med = float(entry["median_per_second"])
+            hi = float(entry["max_per_second"])
+            bw = med * sx
+            xlo, xhi = left + lo * sx, left + hi * sx
+            cy = ry + 6
+            title = f"{lbl} ({stack_name}): {med:.1f} hs/s (min {lo:.1f}, max {hi:.1f})"
+            out.append(
+                f'<rect x="{left}" y="{ry}" width="{bw:.1f}" height="12" rx="2" fill="{color}">'
+                f'<title>{escape(title)}</title></rect>'
+            )
+            out.append(
+                f'<line x1="{xlo:.1f}" y1="{cy}" x2="{xhi:.1f}" y2="{cy}" '
+                f'stroke="{t["text"]}" stroke-width="1.5"><title>{escape(title)}</title></line>'
+            )
+            val_label = f"{med:.0f} ({ratio:.2f}×)" if idx == 1 else f"{med:.0f}"
+            out.append(
+                f'<text x="{max(left + bw, xhi) + 6:.1f}" y="{ry + 10}" font-size="10" '
+                f'font-weight="{"600" if idx == 1 else "400"}" '
+                f'fill="{t["text"] if idx == 1 else t["muted"]}">{val_label}</text>'
+            )
+        y += group_h + group_gap
+    out.append("</svg>")
+    return "\n".join(out) + "\n"
+
+
 def main(argv: list[str] | None = None) -> int:
     doc = (__doc__ or "").splitlines()[0]
     ap = argparse.ArgumentParser(prog="python -m pqtls.plot", description=doc)
@@ -700,6 +805,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument(
         "--wan", type=Path, default=None, help="optional WAN JSON from scripts/wan_bench.py"
+    )
+    ap.add_argument(
+        "--rustls",
+        type=Path,
+        default=None,
+        help="optional OpenSSL vs rustls JSON from scripts/compare_rustls.py",
     )
     args = ap.parse_args(argv)
 
@@ -739,6 +850,13 @@ def main(argv: list[str] | None = None) -> int:
         for theme in THEMES:
             path = args.outdir / f"wan-latency-{theme}.svg"
             path.write_text(wan_latency_svg(wdata, theme), encoding="utf-8")
+            print(f"wrote {path}")
+
+    if args.rustls is not None:
+        rdata = json.loads(args.rustls.read_text(encoding="utf-8"))
+        for theme in THEMES:
+            path = args.outdir / f"stack-comparison-{theme}.svg"
+            path.write_text(stack_comparison_svg(rdata, theme), encoding="utf-8")
             print(f"wrote {path}")
     return 0
 

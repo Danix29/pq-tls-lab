@@ -10,6 +10,7 @@ from pqtls.plot import (
     chains_svg,
     client_svg,
     segments,
+    stack_comparison_svg,
     svg,
     throughput_svg,
     wan_latency_svg,
@@ -20,6 +21,7 @@ WIN_RESULTS = RESULTS_DIR / "windows-openssl-3.5.6.json"
 LINUX_RESULTS = RESULTS_DIR / "linux-openssl-3.5.10.json"
 LINUX_CHAINS = RESULTS_DIR / "linux-openssl-3.5.10-chains.json"
 LINUX_WAN = RESULTS_DIR / "linux-openssl-3.5.10-wan.json"
+LINUX_RUSTLS = RESULTS_DIR / "linux-openssl-vs-rustls.json"
 
 
 class Plot(unittest.TestCase):
@@ -80,6 +82,17 @@ class Plot(unittest.TestCase):
                 self.assertIn("2 RTT (200 ms)", w_text)
                 self.assertIn("3 RTT (300 ms)", w_text)
                 self.assertIn("Mobile (60 ms, 1% loss)", w_text)
+
+    def test_stack_comparison_svg_well_formed(self) -> None:
+        if not LINUX_RUSTLS.exists():
+            self.skipTest("rustls comparison results not generated yet")
+        rdata = json.loads(LINUX_RUSTLS.read_text(encoding="utf-8"))
+        for theme in ("light", "dark"):
+            with self.subTest(theme=theme):
+                s_text = stack_comparison_svg(rdata, theme)
+                ET.fromstring(s_text)
+                self.assertIn("rustls", s_text)
+                self.assertIn("OpenSSL", s_text)
 
 
 if __name__ == "__main__":

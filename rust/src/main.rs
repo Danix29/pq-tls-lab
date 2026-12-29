@@ -120,10 +120,7 @@ fn measure_client_hello(config: Arc<ClientConfig>) -> Result<(usize, usize), Str
     Ok((record_len, msg_len))
 }
 
-fn one_handshake(
-    config: Arc<ClientConfig>,
-    addr: &str,
-) -> Result<(usize, usize, String), String> {
+fn one_handshake(config: Arc<ClientConfig>, addr: &str) -> Result<(usize, usize, String), String> {
     let tcp = TcpStream::connect(addr).map_err(|e| format!("connect {addr} failed: {e}"))?;
     let _ = tcp.set_nodelay(true);
     let _ = tcp.set_read_timeout(Some(Duration::from_secs(10)));
@@ -167,7 +164,11 @@ fn median(vals: &[f64]) -> f64 {
     }
 }
 
-fn run_throughput(config: Arc<ClientConfig>, addr: &str, seconds: u64) -> Result<(u64, f64), String> {
+fn run_throughput(
+    config: Arc<ClientConfig>,
+    addr: &str,
+    seconds: u64,
+) -> Result<(u64, f64), String> {
     let start = Instant::now();
     let deadline = start + Duration::from_secs(seconds);
     let mut count = 0u64;
@@ -265,13 +266,14 @@ fn main() {
             std::process::exit(1);
         }
     };
-    let (bytes_written, bytes_read, neg_raw) = match one_handshake(Arc::clone(&config), &args.connect) {
-        Ok(v) => v,
-        Err(e) => {
-            eprintln!("error: {e}");
-            std::process::exit(1);
-        }
-    };
+    let (bytes_written, bytes_read, neg_raw) =
+        match one_handshake(Arc::clone(&config), &args.connect) {
+            Ok(v) => v,
+            Err(e) => {
+                eprintln!("error: {e}");
+                std::process::exit(1);
+            }
+        };
     let negotiated = norm_group(&neg_raw);
     if negotiated != args.group {
         eprintln!("error: negotiated {negotiated}, expected {}", args.group);

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pq-tls-lab"
-version = "1.2.0"
+version = "1.3.0"
 description = "Byte-exact TLS 1.3 handshake measurements with hybrid ML-KEM key exchange and ML-DSA certificate chains."
 readme = "README.md"
 license = { text = "MIT" }

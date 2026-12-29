@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use these measurements or this harness, please cite it as below."
 title: "pq-tls-lab: measuring TLS 1.3 handshakes with hybrid ML-KEM key exchange and ML-DSA certificates"
 type: software
-version: "1.2.0"
+version: "1.3.0"
 date-released: "2026-12-29"
 authors:
   - family-names: "del Nogal Buchanan"
