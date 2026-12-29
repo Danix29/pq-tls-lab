@@ -1,0 +1,41 @@
+# Two-container MTU-1500 bridge setup for TCP segment capture and optional tc netem delay/loss.
+# Example (packet capture, no netem):
+#   docker compose -f docker-compose.netem.yml up --build --abort-on-container-exit
+# Example (requires host kernel sch_netem module):
+#   NETEM_ARGS="delay 25ms" docker compose -f docker-compose.netem.yml up --build --abort-on-container-exit
+
+services:
+  server:
+    build: .
+    entrypoint: ["python3", "scripts/netem_capture.py", "server"]
+    cap_add: ["NET_ADMIN"]
+    environment:
+      PORT: "4433"
+      NETEM_ARGS: "${NETEM_ARGS:-}"
+    networks:
+      pqlab:
+        ipv4_address: 172.30.0.10
+
+  client:
+    build: .
+    depends_on: ["server"]
+    entrypoint: ["python3", "scripts/netem_capture.py", "client"]
+    cap_add: ["NET_ADMIN"]
+    environment:
+      SERVER_HOST: "172.30.0.10"
+      PORT: "4433"
+      NETEM_ARGS: "${NETEM_ARGS:-}"
+    volumes:
+      - ./results:/lab/results
+    networks:
+      pqlab:
+        ipv4_address: 172.30.0.20
+
+networks:
+  pqlab:
+    driver: bridge
+    driver_opts:
+      com.docker.network.driver.mtu: "1500"
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24

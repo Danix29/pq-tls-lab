@@ -1,9 +1,10 @@
 """Unit tests for the s_client / s_time output parsers (no OpenSSL needed)."""
 import unittest
 
-from pqtls.certs import pem_der_len
-from pqtls.handshake import parse_s_client
-from pqtls.latency import client_conf, parse_s_time
+from pqtls.bench import Measurement, to_markdown
+from pqtls.certs import pem_chain_der_lens, pem_der_len
+from pqtls.handshake import parse_s_client, parse_verify_code
+from pqtls.latency import Throughput, client_conf, parse_s_time
 from pqtls.openssl import OpenSSLError, parse_version
 
 # Trimmed from a real `openssl s_client -msg` run (OpenSSL 3.5.6, X25519MLKEM768 + ML-DSA-65).
@@ -57,6 +58,10 @@ class ParseSClient(unittest.TestCase):
         self.assertEqual(r.group, "X25519")
         r = parse_s_client(base + "Peer Temp Key: ECDH, prime256v1, 256 bits\n")
         self.assertEqual(r.group, "secp256r1")
+        r = parse_s_client(base + "Peer Temp Key: ECDH, secp384r1, 384 bits\n")
+        self.assertEqual(r.group, "secp384r1")
+        r = parse_s_client(base + "Peer Temp Key: ECDH, secp521r1, 521 bits\n")
+        self.assertEqual(r.group, "secp521r1")
 
     def test_repeated_message_raises(self) -> None:
         hrr = S_CLIENT.replace(
@@ -70,6 +75,14 @@ class ParseSClient(unittest.TestCase):
     def test_failed_handshake_raises(self) -> None:
         with self.assertRaises(OpenSSLError):
             parse_s_client("CONNECTED(00000100)\nwrite:errno=10054\n")
+
+    def test_parse_verify_code(self) -> None:
+        self.assertEqual(parse_verify_code("Verify return code: 0 (ok)\n"), (0, "ok"))
+        self.assertEqual(
+            parse_verify_code("Verify return code: 21 (unable to verify the first certificate)\n"),
+            (21, "unable to verify the first certificate"),
+        )
+        self.assertIsNone(parse_verify_code("no verify line"))
 
 
 class ParseSTime(unittest.TestCase):
@@ -85,6 +98,11 @@ class ParseSTime(unittest.TestCase):
         self.assertIn("Groups = X25519MLKEM768", conf)
         self.assertIn("MinProtocol = TLSv1.3", conf)
 
+    def test_client_conf_rejects_injection(self) -> None:
+        for bad in ("X25519\nCipherSuites = foo", "bad group", ""):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                client_conf(bad)
+
 
 class Misc(unittest.TestCase):
     def test_parse_version(self) -> None:
@@ -92,9 +110,30 @@ class Misc(unittest.TestCase):
         with self.assertRaises(OpenSSLError):
             parse_version("LibreSSL 3.3.6")
 
-    def test_pem_der_len(self) -> None:
-        pem = "-----BEGIN CERTIFICATE-----\nAAECAw==\n-----END CERTIFICATE-----\n"
+    def test_pem_der_len_and_chain(self) -> None:
+        pem = (
+            "-----BEGIN CERTIFICATE-----\nAAECAw==\n-----END CERTIFICATE-----\n"
+            "-----BEGIN CERTIFICATE-----\nBAUG\n-----END CERTIFICATE-----\n"
+        )
         self.assertEqual(pem_der_len(pem), 4)
+        self.assertEqual(pem_chain_der_lens(pem), [4, 3])
+        with self.assertRaises(ValueError):
+            pem_chain_der_lens("not a pem")
+
+    def test_to_markdown_bytes_only_and_spread(self) -> None:
+        hs = parse_s_client(S_CLIENT)
+        bo = Measurement("mldsa65", "X25519MLKEM768", 3800, hs, [], intermediates=1,
+                         ca_signature="mldsa65", chain_der_len=9200)
+        md_bo = to_markdown([bo])
+        self.assertIn("| Chain |", md_bo)
+        self.assertIn("leaf + 1×mldsa65", md_bo)
+        self.assertNotIn("Handshakes/s", md_bo)
+
+        runs = [Throughput(1000, 1.0, 0.3), Throughput(1200, 1.0, 0.3), Throughput(1100, 1.0, 0.3)]
+        full = Measurement("mldsa65", "X25519MLKEM768", 3800, hs, runs)
+        md_full = to_markdown([full])
+        self.assertIn("min–max", md_full)
+        self.assertIn("1100.0 (1000.0–1200.0)", md_full)
 
 
 if __name__ == "__main__":

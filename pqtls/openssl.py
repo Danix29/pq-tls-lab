@@ -88,5 +88,5 @@ async def find_openssl() -> OpenSSL:
             return found
     tried = ", ".join(str(p) for p in candidates) or "none"
     raise OpenSSLError(
-        "OpenSSL >= 3.5 not found (tried: %s). Set PQTLS_OPENSSL to its path." % tried
+        f"OpenSSL >= 3.5 not found (tried: {tried}). Set PQTLS_OPENSSL to its path."
     )

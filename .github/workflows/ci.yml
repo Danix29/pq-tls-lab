@@ -8,6 +8,20 @@ permissions:
   contents: read
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install ruff and mypy
+        run: pip install ruff mypy
+      - name: Lint and type-check
+        run: |
+          ruff check pqtls tests
+          mypy pqtls
+
   test:
     # Alpine 3.22 ships OpenSSL 3.5, the first release with ML-KEM/ML-DSA in the default provider.
     runs-on: ubuntu-latest
@@ -23,4 +37,7 @@ jobs:
       - name: Unit and integration tests
         run: python3 -m unittest -v
       - name: Smoke benchmark (checks it runs, not performance)
-        run: python3 -m pqtls --sigs ecdsa-p256,mldsa65 --groups X25519,X25519MLKEM768 --seconds 1 --runs 1
+        run: |
+          python3 -m pqtls --sigs ecdsa-p256,mldsa65 --groups X25519,X25519MLKEM768 --seconds 1 --runs 1
+          python3 -m pqtls --sigs mldsa65 --groups X25519MLKEM768 --intermediates 1 --bytes-only
+          python3 -m pqtls.chains

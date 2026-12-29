@@ -17,13 +17,26 @@ _GROUP_RE = re.compile(r"^Negotiated TLS1\.3 group: (\S+)", re.M)
 # For classical (EC)DH groups OpenSSL 3.5 prints the temporary key instead, e.g.
 # "Peer Temp Key: X25519, 253 bits" or "Peer Temp Key: ECDH, prime256v1, 256 bits".
 _TEMP_KEY_RE = re.compile(r"^Peer Temp Key: (?:ECDH, )?([^,\s]+),", re.M)
-_CURVE_TO_GROUP = {"prime256v1": "secp256r1"}
+_CURVE_TO_GROUP = {
+    "prime256v1": "secp256r1",
+    "secp384r1": "secp384r1",
+    "secp521r1": "secp521r1",
+}
 _SIG_RE = re.compile(r"^Peer signature type: (\S+)", re.M)
 _BYTES_RE = re.compile(r"^SSL handshake has read (\d+) bytes and written (\d+) bytes", re.M)
 _CIPHER_RE = re.compile(r"^New, (TLSv[\d.]+), Cipher is (\S+)", re.M)
+_VERIFY_RE = re.compile(r"^Verify return code: (\d+) \(([^)]+)\)", re.M)
 
 # Messages sent after the handshake completes; they are not part of its cost.
 _POST_HANDSHAKE = {"NewSessionTicket", "KeyUpdate"}
+
+
+def parse_verify_code(text: str) -> tuple[int, str] | None:
+    """Return (code, description) from `s_client`'s Verify return code line, if present."""
+    m = _VERIFY_RE.search(text)
+    if not m:
+        return None
+    return int(m.group(1)), m.group(2)
 
 
 @dataclass(frozen=True)
@@ -80,7 +93,7 @@ def parse_s_client(text: str) -> HandshakeResult:
 def _free_port() -> int:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
         s.bind((HOST, 0))
-        return s.getsockname()[1]
+        return int(s.getsockname()[1])
 
 
 class TLSServer:
@@ -96,11 +109,17 @@ class TLSServer:
         self._proc: asyncio.subprocess.Process | None = None
 
     async def __aenter__(self) -> TLSServer:
-        self._proc = await asyncio.create_subprocess_exec(
+        args = [
             str(self.openssl.path), "s_server",
             "-accept", f"{HOST}:{self.port}",
             "-cert", str(self.cred.cert), "-key", str(self.cred.key),
-            "-tls1_3", "-groups", self.group, "-www", "-quiet",
+        ]
+        # OpenSSL s_server only sends the first cert from -cert; intermediates need -cert_chain.
+        if self.cred.cert_chain is not None:
+            args.extend(["-cert_chain", str(self.cred.cert_chain)])
+        args.extend(["-tls1_3", "-groups", self.group, "-www", "-quiet"])
+        self._proc = await asyncio.create_subprocess_exec(
+            *args,
             stdin=asyncio.subprocess.DEVNULL,
             stdout=asyncio.subprocess.DEVNULL,
             stderr=asyncio.subprocess.DEVNULL,
@@ -138,12 +157,18 @@ class TLSServer:
 
 async def handshake(openssl: OpenSSL, server: TLSServer) -> HandshakeResult:
     """Do one TLS 1.3 handshake against `server` offering only its group, and check the result."""
-    out = await openssl.run(
+    args: list[object] = [
         "s_client", "-connect", f"{HOST}:{server.port}",
         "-tls1_3", "-groups", server.group, "-msg", "-no-interactive",
-        timeout=30,
-    )
+    ]
+    if server.cred.ca_file is not None:
+        args.extend(["-CAfile", server.cred.ca_file])
+    out = await openssl.run(*args, timeout=30)
     result = parse_s_client(out)
     if result.group != server.group:
         raise OpenSSLError(f"negotiated {result.group}, expected {server.group}")
+    if server.cred.ca_file is not None:
+        verify = parse_verify_code(out)
+        if verify is None or verify[0] != 0:
+            raise OpenSSLError(f"certificate chain verification failed: {verify}")
     return result

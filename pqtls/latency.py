@@ -50,7 +50,12 @@ def parse_s_time(text: str) -> tuple[int, float]:
     return connections, user_s
 
 
+_GROUP_NAME_RE = re.compile(r"^[A-Za-z0-9_.:-]+$")
+
+
 def client_conf(group: str) -> str:
+    if not _GROUP_NAME_RE.match(group):
+        raise ValueError(f"invalid group name: {group!r}")
     return (
         "openssl_conf = pqtls\n"
         "[pqtls]\nssl_conf = pqtls_ssl\n"
@@ -59,7 +64,9 @@ def client_conf(group: str) -> str:
     )
 
 
-async def throughput(openssl: OpenSSL, server: TLSServer, seconds: int, workdir: Path) -> Throughput:
+async def throughput(
+    openssl: OpenSSL, server: TLSServer, seconds: int, workdir: Path
+) -> Throughput:
     """Count full (non-resumed) handshakes against `server` during `seconds` seconds."""
     conf = workdir / f"client-{server.group}.cnf"
     conf.write_text(client_conf(server.group))
