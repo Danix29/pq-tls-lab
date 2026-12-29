@@ -1,0 +1,8 @@
+[package]
+name = "pqtls-rustls-client"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std"] }
+rustls-pki-types = "1"

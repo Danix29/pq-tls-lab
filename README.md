@@ -261,6 +261,35 @@ Raw data: [`results/linux-openssl-3.5.10.json`](results/linux-openssl-3.5.10.jso
 Server byte totals match the Linux OpenSSL 3.5.10 run byte-for-byte on every fixed-length signature;
 `ClientHello` is 7 bytes shorter on Linux OpenSSL 3.5.10 (`1,388 B` vs `1,395 B`).
 
+### Stack comparison: OpenSSL 3.5.10 vs `rustls 0.23` (`aws-lc-rs`)
+
+29 Dec 2026 · Same OpenSSL 3.5.10 `s_server` (`--network host`, `Root CA -> Leaf` chain with
+`SAN=DNS:localhost,IP:127.0.0.1`) · 1 warmup + 3 × 2 s per row ·
+`rustls 0.23.49` + `aws-lc-rs 1.20.0` (release binary).
+Raw data: [`results/linux-openssl-vs-rustls.json`](results/linux-openssl-vs-rustls.json) · [`results/linux-openssl-vs-rustls.md`](results/linux-openssl-vs-rustls.md).
+
+`rustls 0.23` supports hybrid PQ key exchange (`X25519MLKEM768`, `SecP256r1MLKEM768`,
+`SecP384r1MLKEM1024`), but does not yet verify `draft-ietf-tls-mldsa` certificates, so the
+comparison covers the 2 signatures × 5 groups shared by both stacks:
+
+| Signature | Group | OpenSSL CH (B) | rustls CH (B) | OpenSSL hs/s (min–max) | rustls hs/s (min–max) | Ratio (rustls/OpenSSL) |
+|---|---|--:|--:|--:|--:|--:|
+| ecdsa-p256 | X25519 | 212 | 215 | 515.6 (514.7–518.1) | 782.8 (716.1–797.5) | 1.52× |
+| ecdsa-p256 | secp256r1 | 245 | 248 | 522.9 (510.0–527.7) | 786.5 (778.1–801.8) | 1.50× |
+| ecdsa-p256 | X25519MLKEM768 | 1,388 | 1,399 | 435.9 (432.8–448.2) | 653.8 (624.5–666.6) | 1.50× |
+| ecdsa-p256 | SecP256r1MLKEM768 | 1,421 | 1,432 | 431.0 (413.4–445.2) | 611.2 (576.5–630.6) | 1.42× |
+| ecdsa-p256 | SecP384r1MLKEM1024 | 1,837 | 1,848 | 215.5 (213.2–218.9) | 355.6 (336.6–361.0) | 1.65× |
+| ed25519 | X25519 | 212 | 215 | 528.2 (520.1–545.7) | 841.5 (824.1–873.5) | 1.59× |
+| ed25519 | secp256r1 | 245 | 248 | 514.0 (485.2–525.2) | 779.4 (763.6–815.9) | 1.52× |
+| ed25519 | X25519MLKEM768 | 1,388 | 1,399 | 411.3 (408.3–425.8) | 695.4 (675.9–702.1) | 1.69× |
+| ed25519 | SecP256r1MLKEM768 | 1,421 | 1,432 | 395.3 (394.7–409.1) | 639.6 (632.3–650.1) | 1.62× |
+| ed25519 | SecP384r1MLKEM1024 | 1,837 | 1,848 | 207.3 (203.9–209.8) | 365.4 (356.7–374.1) | 1.76× |
+
+Key observations:
+- **`rustls` `ClientHello` grows by the exact FIPS 203 `ek` (`+1,184 B`):** `1,399 − 215 = 1,184 B`, because `rustls` never sends TLS 1.2's `ec_point_formats` extension on TLS 1.3 offers (unlike OpenSSL's `−8 B` offset).
+- **`rustls + aws-lc-rs` completes `1.42×–1.76×` more handshakes/s** against the same `s_server` process (`s_time` wall time is measured inside the container, excluding Docker startup overhead).
+- **Both stacks take the `secp384r1` hit:** switching from `SecP256r1MLKEM768` to `SecP384r1MLKEM1024` cuts throughput by **−50 %** on OpenSSL and **−42 %** on `rustls` (`ecdsa-p256`).
+
 ## Limitations
 
 > [!WARNING]
@@ -271,7 +300,7 @@ Server byte totals match the Linux OpenSSL 3.5.10 run byte-for-byte on every fix
 > - **Docker `veth` TSO/GSO is active** in the bridge capture (`tso_observed: true`), so wire segment counts are computed from captured packet payloads divided by the negotiated effective MSS (`1,448 B`).
 > - **No SLH-DSA TLS 1.3 row:** OpenSSL 3.5.10 can generate SLH-DSA X.509 certificates (`slh-dsa-sha2-128f`), but `openssl s_server` rejects them in TLS 1.3 (`ssl_set_cert:unknown certificate type`).
 > - **ECDSA lengths jitter by ±1–2 B** because ASN.1 DER signatures have variable length. ML-DSA, Ed25519, and RSA sizes are fixed.
-> - **`s_time` ignores user `OPENSSL_CONF`** (overridden to pin the group) and reports whole seconds only; wall time includes a few ms of process startup.
+> - **`s_time` ignores user `OPENSSL_CONF`** (overridden to pin the group) and reports whole seconds only; wall time includes a few ms of process startup. In the stack comparison, `s_time` runs in-container (`--network host`, startup excluded from `wall_seconds`) while `pqtls-rustls-client` runs directly on the host.
 
 ## Repository layout
 
@@ -284,10 +313,14 @@ pqtls/
   bench.py               CLI: matrix, --warmup, --bytes-only, --intermediates, JSON/MD
   chains.py              curated homogeneous, mixed & deep chain matrix vs IW10
   plot.py                4 light/dark SVG chart sets (stdlib only)
+rust/
+  Cargo.toml             pqtls-rustls-client (rustls 0.23 + aws-lc-rs)
+  src/main.rs            single-group TLS 1.3 client with offline ClientHello unit tests
 scripts/
   netem_capture.py       Docker bridge tcpdump capture, stdlib PCAP parser, optional netem
+  compare_rustls.py      side-by-side OpenSSL 3.5.10 vs rustls 0.23 benchmark
 tests/                   22 unit & integration tests (FIPS 203/204, chains, plots)
-results/                 Linux 3.5.10 (matrix, chains, TCP segs) & Windows 3.5.6 datasets
+results/                 Linux 3.5.10 (matrix, chains, TCP segs, rustls) & Windows 3.5.6
 docs/                    8 generated SVGs (light/dark) & social preview
 Dockerfile               reproducible Alpine 3.22 + OpenSSL 3.5 container
 docker-compose.netem.yml two-container MTU-1500 bridge setup
@@ -301,7 +334,7 @@ pyproject.toml           PEP 621 metadata, `pqtls` entry point, ruff & mypy --st
 - [x] Certificate chains with 1–2 intermediate CAs (homogeneous and mixed `ECDSA`/`ML-DSA`) vs `IW10`
 - [x] Packet captures (pcap) & wire-MSS TCP segment counting on an MTU-1500 Docker bridge
 - [ ] Published `tc netem` RTT/loss dataset (run `docker-compose.netem.yml` on a kernel with `sch_netem`)
-- [ ] A Rust client on `rustls` (`aws-lc-rs`), to compare stacks
+- [x] A Rust client on `rustls` (`aws-lc-rs`), to compare stacks
 
 ## References
 
@@ -314,7 +347,7 @@ pyproject.toml           PEP 621 metadata, `pqtls` entry point, ruff & mypy --st
 7. IETF, **RFC 6928**, *Increasing TCP's Initial Window*. https://www.rfc-editor.org/rfc/rfc6928
 8. OpenSSL, **3.5 release notes** (`ML-KEM`, `ML-DSA`, `SLH-DSA`, default `X25519MLKEM768`). https://github.com/openssl/openssl/blob/openssl-3.5/NEWS.md
 
-Companion study notes: **[pqc-notes](https://github.com/Danix29/pqc-notes)** ([Note 01: standardization status](https://github.com/Danix29/pqc-notes/blob/main/notes/01-standardization-status.md) · [Note 02: HNDL & crypto-agility](https://github.com/Danix29/pqc-notes/blob/main/notes/02-hndl-and-crypto-agility.md)).
+Companion study notes: **[pqc-notes](https://github.com/Danix29/pqc-notes)** ([01: standardization](https://github.com/Danix29/pqc-notes/blob/main/notes/01-standardization-status.md) · [02: HNDL & agility](https://github.com/Danix29/pqc-notes/blob/main/notes/02-hndl-and-crypto-agility.md) · [03: Module-LWE](https://github.com/Danix29/pqc-notes/blob/main/notes/03-lwe-and-module-lwe.md) · [04: side channels](https://github.com/Danix29/pqc-notes/blob/main/notes/04-side-channels-mlkem-mldsa.md) · [05: HQC & diversity](https://github.com/Danix29/pqc-notes/blob/main/notes/05-hqc-and-assumption-diversity.md)).
 
 ## Security and license
 

@@ -231,7 +231,12 @@ def to_markdown(rows: list[dict[str, object]]) -> str:
         assert isinstance(p, dict)
         eff = f"{p['effective_mss']} B" if p["effective_mss"] else "—"
         s_segs = int(p["server_flight_wire_segs"])
-        iw10 = f"Exceeds ({s_segs} segs)" if p["exceeds_iw10_segments"] else f"Fits ({s_segs} segs)"
+        unit = "seg" if s_segs == 1 else "segs"
+        iw10 = (
+            f"Exceeds ({s_segs} {unit})"
+            if p["exceeds_iw10_segments"]
+            else f"Fits ({s_segs} {unit})"
+        )
         lines.append(
             f"| {r['label']} | {r['group']} | {eff} "
             f"| {p['client_first_flight_wire_segs']} | {s_segs} "

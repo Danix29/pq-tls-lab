@@ -1,0 +1,484 @@
+{
+  "environment": {
+    "date_utc": "2026-12-29T18:23:31.513325+00:00",
+    "server": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026) s_server (Docker --network host)",
+    "openssl_client": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026) s_time -new (Docker --network host)",
+    "rustls_client": "rustls 0.23.49 + aws-lc-rs 1.20.0 (host release binary)",
+    "seconds_per_run": 2,
+    "runs": 3,
+    "warmup": 1,
+    "note": "Both clients verify the same Root CA -> Leaf chain (SAN localhost/127.0.0.1) against the same OpenSSL s_server instance. ClientHello byte counts include the 4-byte TLS handshake header and exclude the 5-byte TLS record header. OpenSSL s_time wall_seconds is measured inside the container so docker startup overhead is excluded; only client process startup (~a few ms over a multi-second run) remains."
+  },
+  "results": [
+    {
+      "signature": "ecdsa-p256",
+      "group": "X25519",
+      "openssl": {
+        "client_hello_msg_bytes": 212,
+        "runs": [
+          {
+            "connections": 1220,
+            "wall_seconds": 2.3546
+          },
+          {
+            "connections": 1219,
+            "wall_seconds": 2.3682
+          },
+          {
+            "connections": 1228,
+            "wall_seconds": 2.3818
+          }
+        ],
+        "median_per_second": 515.58,
+        "min_per_second": 514.73,
+        "max_per_second": 518.13
+      },
+      "rustls": {
+        "client_hello_record_bytes": 220,
+        "client_hello_msg_bytes": 215,
+        "bytes_written": 300,
+        "bytes_read": 833,
+        "runs": [
+          {
+            "connections": 1566,
+            "wall_seconds": 2.0006
+          },
+          {
+            "connections": 1595,
+            "wall_seconds": 2.0
+          },
+          {
+            "connections": 1433,
+            "wall_seconds": 2.0011
+          }
+        ],
+        "median_per_second": 782.76,
+        "min_per_second": 716.12,
+        "max_per_second": 797.49
+      }
+    },
+    {
+      "signature": "ecdsa-p256",
+      "group": "secp256r1",
+      "openssl": {
+        "client_hello_msg_bytes": 245,
+        "runs": [
+          {
+            "connections": 1292,
+            "wall_seconds": 2.4482
+          },
+          {
+            "connections": 1193,
+            "wall_seconds": 2.3393
+          },
+          {
+            "connections": 1253,
+            "wall_seconds": 2.3961
+          }
+        ],
+        "median_per_second": 522.94,
+        "min_per_second": 509.98,
+        "max_per_second": 527.73
+      },
+      "rustls": {
+        "client_hello_record_bytes": 253,
+        "client_hello_msg_bytes": 248,
+        "bytes_written": 333,
+        "bytes_read": 866,
+        "runs": [
+          {
+            "connections": 1574,
+            "wall_seconds": 2.0012
+          },
+          {
+            "connections": 1604,
+            "wall_seconds": 2.0005
+          },
+          {
+            "connections": 1557,
+            "wall_seconds": 2.0011
+          }
+        ],
+        "median_per_second": 786.53,
+        "min_per_second": 778.06,
+        "max_per_second": 801.79
+      }
+    },
+    {
+      "signature": "ecdsa-p256",
+      "group": "X25519MLKEM768",
+      "openssl": {
+        "client_hello_msg_bytes": 1388,
+        "runs": [
+          {
+            "connections": 1048,
+            "wall_seconds": 2.4044
+          },
+          {
+            "connections": 1087,
+            "wall_seconds": 2.4252
+          },
+          {
+            "connections": 1026,
+            "wall_seconds": 2.3709
+          }
+        ],
+        "median_per_second": 435.86,
+        "min_per_second": 432.75,
+        "max_per_second": 448.21
+      },
+      "rustls": {
+        "client_hello_record_bytes": 1404,
+        "client_hello_msg_bytes": 1399,
+        "bytes_written": 1484,
+        "bytes_read": 1920,
+        "runs": [
+          {
+            "connections": 1334,
+            "wall_seconds": 2.0012
+          },
+          {
+            "connections": 1249,
+            "wall_seconds": 2.0
+          },
+          {
+            "connections": 1308,
+            "wall_seconds": 2.0005
+          }
+        ],
+        "median_per_second": 653.84,
+        "min_per_second": 624.49,
+        "max_per_second": 666.59
+      }
+    },
+    {
+      "signature": "ecdsa-p256",
+      "group": "SecP256r1MLKEM768",
+      "openssl": {
+        "client_hello_msg_bytes": 1421,
+        "runs": [
+          {
+            "connections": 1086,
+            "wall_seconds": 2.4395
+          },
+          {
+            "connections": 992,
+            "wall_seconds": 2.3993
+          },
+          {
+            "connections": 1032,
+            "wall_seconds": 2.3944
+          }
+        ],
+        "median_per_second": 431.0,
+        "min_per_second": 413.45,
+        "max_per_second": 445.17
+      },
+      "rustls": {
+        "client_hello_record_bytes": 1437,
+        "client_hello_msg_bytes": 1432,
+        "bytes_written": 1517,
+        "bytes_read": 1953,
+        "runs": [
+          {
+            "connections": 1262,
+            "wall_seconds": 2.0012
+          },
+          {
+            "connections": 1153,
+            "wall_seconds": 2.0001
+          },
+          {
+            "connections": 1223,
+            "wall_seconds": 2.0009
+          }
+        ],
+        "median_per_second": 611.22,
+        "min_per_second": 576.47,
+        "max_per_second": 630.63
+      }
+    },
+    {
+      "signature": "ecdsa-p256",
+      "group": "SecP384r1MLKEM1024",
+      "openssl": {
+        "client_hello_msg_bytes": 1837,
+        "runs": [
+          {
+            "connections": 520,
+            "wall_seconds": 2.4392
+          },
+          {
+            "connections": 519,
+            "wall_seconds": 2.4082
+          },
+          {
+            "connections": 529,
+            "wall_seconds": 2.417
+          }
+        ],
+        "median_per_second": 215.51,
+        "min_per_second": 213.19,
+        "max_per_second": 218.86
+      },
+      "rustls": {
+        "client_hello_record_bytes": 1853,
+        "client_hello_msg_bytes": 1848,
+        "bytes_written": 1933,
+        "bytes_read": 2466,
+        "runs": [
+          {
+            "connections": 723,
+            "wall_seconds": 2.0028
+          },
+          {
+            "connections": 674,
+            "wall_seconds": 2.0027
+          },
+          {
+            "connections": 712,
+            "wall_seconds": 2.0022
+          }
+        ],
+        "median_per_second": 355.6,
+        "min_per_second": 336.55,
+        "max_per_second": 360.99
+      }
+    },
+    {
+      "signature": "ed25519",
+      "group": "X25519",
+      "openssl": {
+        "client_hello_msg_bytes": 212,
+        "runs": [
+          {
+            "connections": 1306,
+            "wall_seconds": 2.3934
+          },
+          {
+            "connections": 1290,
+            "wall_seconds": 2.4805
+          },
+          {
+            "connections": 1273,
+            "wall_seconds": 2.4099
+          }
+        ],
+        "median_per_second": 528.25,
+        "min_per_second": 520.06,
+        "max_per_second": 545.66
+      },
+      "rustls": {
+        "client_hello_record_bytes": 220,
+        "client_hello_msg_bytes": 215,
+        "bytes_written": 300,
+        "bytes_read": 761,
+        "runs": [
+          {
+            "connections": 1748,
+            "wall_seconds": 2.0011
+          },
+          {
+            "connections": 1684,
+            "wall_seconds": 2.0013
+          },
+          {
+            "connections": 1649,
+            "wall_seconds": 2.0009
+          }
+        ],
+        "median_per_second": 841.46,
+        "min_per_second": 824.13,
+        "max_per_second": 873.54
+      }
+    },
+    {
+      "signature": "ed25519",
+      "group": "secp256r1",
+      "openssl": {
+        "client_hello_msg_bytes": 245,
+        "runs": [
+          {
+            "connections": 1191,
+            "wall_seconds": 2.4548
+          },
+          {
+            "connections": 1285,
+            "wall_seconds": 2.4465
+          },
+          {
+            "connections": 1234,
+            "wall_seconds": 2.4009
+          }
+        ],
+        "median_per_second": 513.98,
+        "min_per_second": 485.18,
+        "max_per_second": 525.24
+      },
+      "rustls": {
+        "client_hello_record_bytes": 253,
+        "client_hello_msg_bytes": 248,
+        "bytes_written": 333,
+        "bytes_read": 794,
+        "runs": [
+          {
+            "connections": 1528,
+            "wall_seconds": 2.001
+          },
+          {
+            "connections": 1632,
+            "wall_seconds": 2.0003
+          },
+          {
+            "connections": 1559,
+            "wall_seconds": 2.0003
+          }
+        ],
+        "median_per_second": 779.4,
+        "min_per_second": 763.62,
+        "max_per_second": 815.86
+      }
+    },
+    {
+      "signature": "ed25519",
+      "group": "X25519MLKEM768",
+      "openssl": {
+        "client_hello_msg_bytes": 1388,
+        "runs": [
+          {
+            "connections": 1010,
+            "wall_seconds": 2.3722
+          },
+          {
+            "connections": 986,
+            "wall_seconds": 2.4152
+          },
+          {
+            "connections": 986,
+            "wall_seconds": 2.3971
+          }
+        ],
+        "median_per_second": 411.34,
+        "min_per_second": 408.26,
+        "max_per_second": 425.77
+      },
+      "rustls": {
+        "client_hello_record_bytes": 1404,
+        "client_hello_msg_bytes": 1399,
+        "bytes_written": 1484,
+        "bytes_read": 1849,
+        "runs": [
+          {
+            "connections": 1405,
+            "wall_seconds": 2.001
+          },
+          {
+            "connections": 1392,
+            "wall_seconds": 2.0018
+          },
+          {
+            "connections": 1352,
+            "wall_seconds": 2.0003
+          }
+        ],
+        "median_per_second": 695.38,
+        "min_per_second": 675.89,
+        "max_per_second": 702.13
+      }
+    },
+    {
+      "signature": "ed25519",
+      "group": "SecP256r1MLKEM768",
+      "openssl": {
+        "client_hello_msg_bytes": 1421,
+        "runs": [
+          {
+            "connections": 988,
+            "wall_seconds": 2.4149
+          },
+          {
+            "connections": 949,
+            "wall_seconds": 2.4046
+          },
+          {
+            "connections": 957,
+            "wall_seconds": 2.4208
+          }
+        ],
+        "median_per_second": 395.32,
+        "min_per_second": 394.67,
+        "max_per_second": 409.12
+      },
+      "rustls": {
+        "client_hello_record_bytes": 1437,
+        "client_hello_msg_bytes": 1432,
+        "bytes_written": 1517,
+        "bytes_read": 1882,
+        "runs": [
+          {
+            "connections": 1265,
+            "wall_seconds": 2.0006
+          },
+          {
+            "connections": 1280,
+            "wall_seconds": 2.0013
+          },
+          {
+            "connections": 1301,
+            "wall_seconds": 2.0012
+          }
+        ],
+        "median_per_second": 639.6,
+        "min_per_second": 632.3,
+        "max_per_second": 650.11
+      }
+    },
+    {
+      "signature": "ed25519",
+      "group": "SecP384r1MLKEM1024",
+      "openssl": {
+        "client_hello_msg_bytes": 1837,
+        "runs": [
+          {
+            "connections": 497,
+            "wall_seconds": 2.4373
+          },
+          {
+            "connections": 510,
+            "wall_seconds": 2.4308
+          },
+          {
+            "connections": 501,
+            "wall_seconds": 2.417
+          }
+        ],
+        "median_per_second": 207.28,
+        "min_per_second": 203.92,
+        "max_per_second": 209.81
+      },
+      "rustls": {
+        "client_hello_record_bytes": 1853,
+        "client_hello_msg_bytes": 1848,
+        "bytes_written": 1933,
+        "bytes_read": 2394,
+        "runs": [
+          {
+            "connections": 731,
+            "wall_seconds": 2.0006
+          },
+          {
+            "connections": 749,
+            "wall_seconds": 2.0023
+          },
+          {
+            "connections": 714,
+            "wall_seconds": 2.0017
+          }
+        ],
+        "median_per_second": 365.39,
+        "min_per_second": 356.69,
+        "max_per_second": 374.07
+      }
+    }
+  ]
+}
