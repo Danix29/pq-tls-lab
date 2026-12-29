@@ -2,16 +2,17 @@
 
 <p align="center">
   <strong>What does post-quantum TLS actually cost?</strong><br>
-  Byte-exact measurements of TLS 1.3 handshakes with hybrid <b>X25519MLKEM768</b> key exchange
-  and <b>ML-DSA</b> certificates, checked against the standards.
+  Byte-exact measurements of TLS 1.3 handshakes with hybrid <b>ML-KEM</b> key exchange,
+  <b>ML-DSA</b> certificate chains, and captured TCP segments, checked against the standards.
 </p>
 
 <p align="center">
-  <a href="https://github.com/Danix29/pq-tls-lab/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Danix29/pq-tls-lab/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="OpenSSL 3.5+" src="https://img.shields.io/badge/OpenSSL-3.5%2B-721412">
-  <img alt="Python 3.11+, standard library only" src="https://img.shields.io/badge/python-3.11%2B%20%C2%B7%20stdlib%20only-3776ab">
-  <img alt="FIPS 203 / 204" src="https://img.shields.io/badge/NIST-FIPS%20203%20%C2%B7%20FIPS%20204-555">
-  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-2ea043"></a>
+  <a href="https://github.com/Danix29/pq-tls-lab/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Danix29/pq-tls-lab/actions/workflows/ci.yml/badge.svg?style=flat-square"></a>
+  <a href="https://github.com/Danix29/pq-tls-lab/releases/tag/v1.0.0"><img alt="Release v1.0.0" src="https://img.shields.io/badge/release-v1.0.0-1f6feb?style=flat-square"></a>
+  <img alt="OpenSSL 3.5+" src="https://img.shields.io/badge/OpenSSL-3.5%2B-721412?style=flat-square">
+  <img alt="Python 3.11+, standard library only" src="https://img.shields.io/badge/python-3.11%2B%20%C2%B7%20stdlib%20only-3776ab?style=flat-square">
+  <img alt="FIPS 203 / 204" src="https://img.shields.io/badge/NIST-FIPS%20203%20%C2%B7%20FIPS%20204-555?style=flat-square">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-2ea043?style=flat-square"></a>
 </p>
 
 ---
@@ -20,22 +21,29 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/server-bytes-dark.svg">
-  <img alt="Stacked bar chart of the bytes the server sends in a TLS 1.3 handshake. With X25519, ECDSA P-256 needs 754 bytes and ML-DSA-65 needs 9,119; switching the key exchange to X25519MLKEM768 adds about 1.1 KB to every row." src="docs/server-bytes-light.svg" width="100%">
+  <img alt="Stacked bar chart of bytes the server sends in a TLS 1.3 handshake on Linux with OpenSSL 3.5.10, with a vertical IW10 (14.6 KB) reference line. With X25519, ECDSA P-256 needs 756 bytes and ML-DSA-65 needs 9,119; switching to X25519MLKEM768 adds 1,088 bytes to every row." src="docs/server-bytes-light.svg" width="100%">
 </picture>
 
-| | Finding | Evidence |
-|---|---|---|
-| 1 | **Hybrid key exchange is cheap and fixed.** X25519 → X25519MLKEM768 adds **+1,176 B** to the client and **+1,088 B** to the server, whatever the certificate. | Deterministic; asserted against FIPS 203 in the tests |
-| 2 | **Certificates are the real cost.** The server sends **754 B** with ECDSA P-256 and **9,119 B** with ML-DSA-65: 12x more, before adding any intermediate CA. | Measured, [table below](#full-results) |
-| 3 | **On CPU, the signature change hurts more than the key-exchange change.** Median handshakes/s: 1,267 (ECDSA + X25519) → 1,178 with the hybrid group (−7 %) → 625 with ML-DSA-65 as well (−51 %). | Loopback on a laptop; spread up to 17 %, see [limitations](#limitations) |
+> [!IMPORTANT]
+> **Key empirical findings (Linux, OpenSSL 3.5.10, verified against FIPS 203/204 & RFC 10024):**
+>
+> 1. **Hybrid key exchange is cheap and fixed.** `X25519` → `X25519MLKEM768` adds **+1,176 B** to the client and **+1,088 B** to the server, regardless of certificate type (identical on Windows 3.5.6 and Linux 3.5.10).
+> 2. **Authentication is where the bytes are.** With `X25519`, the server sends **756 B** with `ECDSA P-256` vs **9,119 B** with `ML-DSA-65` (**12.1×** more) on a self-signed leaf alone.
+> 3. **A single intermediate CA pushes `ML-DSA-65` past TCP `IW10`.** Leaf + 1 `ML-DSA-65` intermediate sends **15,837 B** (+5,630 B), crossing `14,600 B` (`IW10`, RFC 6928) and emitting **12 wire MSS segments** (`1,448 B` effective MSS) in a two-container MTU-1500 bridge capture.
+> 4. **`ClientHello` crosses segment limits before the server does.** `X25519MLKEM768` (`1,388 B`) fits in 1 IPv4 Ethernet segment (`1,448 B` effective MSS) but exceeds IPv6 minimum-MTU MSS (`1,220 B`), while CNSA 2.0's `MLKEM1024` (`1,740 B`) and `SecP384r1MLKEM1024` (`1,837 B`) require **2 segments** even on IPv4 Ethernet.
 
-In short: the post-quantum key exchange is ready to deploy today; post-quantum *authentication*
-is where the bytes are, which is why NIST is still standardizing
-[additional signature schemes](https://csrc.nist.gov/projects/pqc-dig-sig) with smaller signatures.
+In short: post-quantum key exchange is cheap enough to deploy today; post-quantum *authentication*
+is what strains certificate chains and TCP initial congestion windows, which is why NIST is still
+evaluating [additional signature schemes](https://csrc.nist.gov/projects/pqc-dig-sig) and the IETF is
+standardizing [Merkle Tree Certificates](https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/)
+(background notes in [pqc-notes](https://github.com/Danix29/pqc-notes/blob/main/notes/01-standardization-status.md)).
 
 ## Contents
 
 - [Quick start](#quick-start)
+- [Certificate chains & IW10](#certificate-chains--iw10)
+- [ClientHello vs MTU & TCP segment captures](#clienthello-vs-mtu--tcp-segment-captures)
+- [CPU throughput (loopback)](#cpu-throughput-loopback)
 - [How it works](#how-it-works)
 - [Verified against the standards](#verified-against-the-standards)
 - [Full results](#full-results)
@@ -46,175 +54,267 @@ is where the bytes are, which is why NIST is still standardizing
 
 ## Quick start
 
-Requirements: **OpenSSL 3.5 or newer** and **Python 3.11+**. No Python packages are needed.
+**One-command reproducible run with Docker** (Alpine 3.22, OpenSSL 3.5.10, Python 3.12, `tcpdump`):
+
+```bash
+docker build -t pq-tls-lab .
+docker run --rm --entrypoint python3 pq-tls-lab -m unittest -v
+docker run --rm -v "$PWD/results:/lab/results" pq-tls-lab \
+  --sigs ecdsa-p256,mldsa65 --groups X25519,X25519MLKEM768 --seconds 1 --runs 1 --warmup 1
+```
+
+**Local run** (requires **OpenSSL 3.5+** and **Python 3.11+**; zero third-party Python packages):
 
 ```bash
 git clone https://github.com/Danix29/pq-tls-lab && cd pq-tls-lab
-python -m unittest -v                       # 15 tests: parsers, chart, end-to-end handshakes
-python -m pqtls --out results/my-run.json   # full matrix: 6 signatures x 5 groups (~6 min)
+python3 -m unittest -v                                   # 22 tests: parsers, charts, FIPS/chain E2E
+python3 -m pqtls --warmup 1 --out results/my-run.json    # full matrix
+python3 -m pqtls.chains --out results/my-chains.json     # Root -> Intermediate(s) -> Leaf vs IW10
+python3 -m pqtls.plot results/my-run.json docs/ --chains results/my-chains.json
 ```
 
-A quicker comparison of just two certificates and two groups:
+Useful CLI flags on `python3 -m pqtls`:
+- `--bytes-only` — measure exact handshake message sizes without running `s_time`.
+- `--warmup N` — run and discard `N` `s_time` runs per pair before recording `--runs`.
+- `--intermediates {0,1,2}` and `--ca-sig ALG` — test homogeneous or mixed X.509 chains (e.g., `ecdsa-p256` leaf signed by an `mldsa65` CA).
+
+For two-container MTU-1500 TCP segment capture (and optional `tc netem` delay/loss shaping when the
+host kernel provides `sch_netem`):
 
 ```bash
-python -m pqtls --sigs ecdsa-p256,mldsa65 --groups X25519,X25519MLKEM768 --seconds 1 --runs 1
+docker compose -f docker-compose.netem.yml up --build --abort-on-container-exit
+# Optional (requires host kernel sch_netem module):
+NETEM_ARGS="delay 25ms" docker compose -f docker-compose.netem.yml up --build --abort-on-container-exit
 ```
 
-The harness finds `openssl` through `$PQTLS_OPENSSL`, then `PATH`, then common install
-locations (including the copy bundled with Git for Windows), and refuses to run on anything
-older than 3.5. To redraw the chart from your own results:
-`python -m pqtls.plot results/my-run.json docs/`.
+The harness finds `openssl` through `$PQTLS_OPENSSL`, then `PATH`, then common install locations,
+and refuses to run on anything older than 3.5.
+
+## Certificate chains & IW10
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/chain-bytes-dark.svg">
+  <img alt="Stacked bar chart of TLS 1.3 server handshake bytes across self-signed leaves, 1-intermediate chains, 2-intermediate chains, and mixed ECDSA/ML-DSA chains with X25519MLKEM768 compared against IW10 (14,600 B)." src="docs/chain-bytes-light.svg" width="100%">
+</picture>
+
+Offline Root CAs are omitted from the TLS wire per RFC 8446 §4.4.2; intermediates are sent via
+`s_server -cert_chain` and verified against the root via `s_client -CAfile` (`Verify return code: 0`).
+Raw data: [`results/linux-openssl-3.5.10-chains.json`](results/linux-openssl-3.5.10-chains.json).
+
+| Chain scenario (`X25519MLKEM768`) | Leaf DER | Chain DER | Certificate msg | CertificateVerify | Server sent | Δ vs leaf | IW10 (14,600 B) |
+|---|--:|--:|--:|--:|--:|--:|---|
+| ECDSA P-256 (leaf) | 385 | 385 | 398 | 79 | 1,844 | — | Fits |
+| ECDSA P-256 (+1 CA) | 462 | 885 | 903 | 79 | 2,349 | +505 | Fits |
+| Ed25519 (leaf) | 320 | 320 | 333 | 72 | 1,772 | — | Fits |
+| Ed25519 (+1 CA) | 399 | 757 | 775 | 72 | 2,214 | +442 | Fits |
+| RSA-2048 (leaf) | 781 | 781 | 794 | 264 | 2,425 | — | Fits |
+| RSA-2048 (+1 CA) | 859 | 1,677 | 1,695 | 264 | 3,326 | +901 | Fits |
+| ML-DSA-44 (leaf) | 3,981 | 3,981 | 3,994 | 2,428 | 7,789 | — | Fits |
+| ML-DSA-44 (+1 CA) | 4,059 | 8,077 | 8,095 | 2,428 | 11,890 | +4,101 | Fits |
+| ML-DSA-65 (leaf) | 5,510 | 5,510 | 5,523 | 3,317 | 10,207 | — | Fits |
+| **ML-DSA-65 (+1 CA)** | **5,588** | **11,135** | **11,153** | **3,317** | **15,837** | **+5,630** | **Exceeds (+1,237 B)** |
+| **ML-DSA-65 (+2 CAs)** | **5,588** | **16,692** | **16,715** | **3,317** | **21,421** | **+11,214** | **Exceeds (+6,821 B)** |
+| ECDSA leaf + ML-DSA-65 CA | 3,705 | 9,252 | 9,270 | 79 | 10,716 | +8,872 | Fits |
+| ML-DSA-65 leaf + ECDSA CA | 2,346 | 2,768 | 2,786 | 3,317 | 7,470 | -2,737 | Fits |
+| ML-DSA-87 (leaf) | 7,468 | 7,468 | 7,481 | 4,635 | 13,483 | — | Fits |
+| **ML-DSA-87 (+1 CA)** | **7,546** | **15,051** | **15,069** | **4,635** | **21,071** | **+7,588** | **Exceeds (+6,471 B)** |
+
+Note the subtle result on `ML-DSA-65 leaf + ECDSA CA`: replacing the self-signature inside the
+leaf certificate with an ECDSA signature removes 3,164 B from the leaf itself, so adding a 422 B
+ECDSA intermediate results in **2,737 B less** than a self-signed ML-DSA-65 leaf.
+
+## ClientHello vs MTU & TCP segment captures
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/client-bytes-dark.svg">
+  <img alt="Horizontal bar chart of TLS 1.3 ClientHello sizes for 7 groups from X25519 (212 B) to SecP384r1MLKEM1024 (1,837 B), with vertical lines at IPv6 minimum MSS (1,220 B) and IPv4 Ethernet MSS (1,460 B)." src="docs/client-bytes-light.svg" width="100%">
+</picture>
+
+Captured on a two-container Docker bridge (`mtu=1500`, negotiated `MSS=1460`, TCP timestamps enabled → **`1,448 B` effective MSS**) using `tcpdump --immediate-mode` and parsed by [`scripts/netem_capture.py`](scripts/netem_capture.py) (stdlib-only PCAP/IPv4/TCP parser). Raw data: [`results/linux-openssl-3.5.10-tcp-segments.json`](results/linux-openssl-3.5.10-tcp-segments.json).
+
+| Scenario | Group | Eff. MSS | ClientHello wire segs | Server flight wire segs | Server flight B | Server TLS B | IW10 (10 segs) |
+|---|---|--:|--:|--:|--:|--:|---|
+| ECDSA P-256 · X25519 (leaf) | `X25519` | 1,448 B | 1 | 1 | 758 | 758 | Fits (1 seg) |
+| ECDSA P-256 · X25519MLKEM768 (leaf) | `X25519MLKEM768` | 1,448 B | 1 | 2 | 1,844 | 1,844 | Fits (2 segs) |
+| ECDSA P-256 · MLKEM1024 (leaf) | `MLKEM1024` | 1,448 B | **2** | 2 | 2,294 | 2,294 | Fits (2 segs) |
+| ECDSA P-256 · SecP384r1MLKEM1024 (leaf) | `SecP384r1MLKEM1024` | 1,448 B | **2** | 2 | 2,389 | 2,389 | Fits (2 segs) |
+| ML-DSA-65 · X25519MLKEM768 (leaf) | `X25519MLKEM768` | 1,448 B | 1 | 8 | 10,207 | 10,207 | Fits (8 segs) |
+| **ML-DSA-65 · X25519MLKEM768 (+1 CA)** | `X25519MLKEM768` | 1,448 B | 1 | **12** | **15,837** | **15,837** | **Exceeds (12 segs)** |
+| **ML-DSA-87 · X25519MLKEM768 (+1 CA)** | `X25519MLKEM768` | 1,448 B | 1 | **17** | **21,071** | **21,071** | **Exceeds (17 segs)** |
+
+Docker `veth` interfaces apply TSO/GSO (`tso_observed: true`), coalescing consecutive bytes inside
+virtual frames; wire MSS segments are computed as `sum(ceil(pkt_payload_len / 1448))` across the
+actual captured server packets. Notice that `Server flight B` matches `Server TLS B` to the exact
+single byte in every row (and even with idealized single-stream coalescing, `ceil(15,837 / 1,448) = 11`
+segments still exceeds `IW10`).
+
+## CPU throughput (loopback)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/throughput-dark.svg">
+  <img alt="Range dot plot of TLS 1.3 full-handshake throughput on Linux loopback (3 runs x 2 s after 1 warmup), showing median and min-max spread for X25519 and X25519MLKEM768." src="docs/throughput-light.svg" width="100%">
+</picture>
+
+On this Linux VM (`OpenSSL 3.5.10`, 3 runs × 2 s after 1 warmup):
+- `ECDSA P-256`: **504.7 hs/s** (`X25519`) → **437.7 hs/s** (`X25519MLKEM768`, −13 %) → **226.6 hs/s** with `ML-DSA-65` as well (−55 %).
+- **`SecP384r1MLKEM1024` vs pure `MLKEM1024`:** pure `MLKEM1024` achieves **510.8 hs/s** with `ECDSA P-256` (within 5 % of pure `MLKEM768` at **536.5 hs/s**), whereas `SecP384r1MLKEM1024` drops to **217.9 hs/s** because of `secp384r1` ECDH cost in OpenSSL, not ML-KEM-1024.
 
 ## How it works
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant B as pqtls.bench
+    participant B as pqtls.bench / pqtls.chains
     participant S as openssl s_server
     participant C as openssl s_client / s_time
-    B->>B: openssl req -x509 (one self-signed cert per signature algorithm)
-    B->>S: start on 127.0.0.1, -tls1_3, -groups <group> only
-    B->>C: s_client -groups <group> -msg
+    B->>B: generate leaf cert (or Root -> Intermediate(s) -> Leaf)
+    B->>S: start on 127.0.0.1, -tls1_3, -groups <group> [-cert_chain]
+    B->>C: s_client -groups <group> -msg [-CAfile root.crt]
     C->>S: one full TLS 1.3 handshake
-    C-->>B: size of every handshake message, negotiated group, signature
-    B->>B: abort unless negotiated group == requested group
-    B->>C: s_time -new, client pinned to <group> via OPENSSL_CONF
-    C->>S: as many full handshakes as fit in N seconds (x3 runs)
-    C-->>B: handshakes and client CPU time
+    C-->>B: per-message sizes, negotiated group, Verify return code
+    B->>B: abort unless negotiated group matches (and Verify code == 0 for chains)
+    B->>C: optional warmup + s_time -new, pinned via OPENSSL_CONF
+    C->>S: full handshakes for N seconds (x3 runs)
+    C-->>B: handshakes, min-median-max spread, and client user CPU
 ```
 
-Design choices worth knowing:
-
-- **Both ends offer a single group**, so there is no HelloRetryRequest and nothing to negotiate.
-  The parser refuses any handshake where a message appears twice.
-- **`s_time` has no `-groups` flag**, so the client is pinned through an OpenSSL config file
-  (`system_default` → `Groups = <group>`). A negative-control test checks that a client pinned
-  to the wrong group completes zero handshakes, so the throughput numbers cannot silently come
-  from a different group.
-- **One combination at a time**, so servers never compete for the CPU.
-- **Asynchronous orchestration** (`asyncio` subprocesses) with timeouts on every OpenSSL call.
+Key invariants:
+- **Single group offered on both ends:** avoids `HelloRetryRequest`; the parser rejects duplicate handshake messages.
+- **Strict group pinning for `s_time`:** `s_time` has no `-groups` flag, so the client is pinned via a validated temporary `OPENSSL_CONF` (`MinProtocol = TLSv1.3`, `Groups = <group>`). A negative-control test asserts zero handshakes succeed on mismatch.
+- **Verified certificate chains:** OpenSSL `s_server -cert` sends only the first certificate in a PEM file, so intermediates are passed explicitly via `-cert_chain` and validated against the offline root (`Verify return code: 0`).
+- **One combination at a time** so processes never contend for CPU.
 
 ## Verified against the standards
 
-The integration tests compare the bytes on the wire with sizes fixed by the specifications,
-not with previous runs:
-
-| What is checked | Expected | Source |
+| Check | Expected | Source |
 |---|---|---|
-| ServerHello grows by the ML-KEM-768 ciphertext | **+1,088 B** | FIPS 203 (Table 3), RFC 10024 |
-| ClientHello grows by the ML-KEM-768 encapsulation key | **+1,184 B** − 8 B ¹ | FIPS 203 (Table 3), RFC 10024 |
-| CertificateVerify carries an ML-DSA-44 / 65 / 87 signature | **2,420 / 3,309 / 4,627 B** + 8 B framing | FIPS 204 (Table 2) |
-| The negotiated group is the requested one, for every row | exact match | `s_client` output |
+| `ServerHello` delta (`X25519` → `X25519MLKEM768`) | **+1,088 B** | FIPS 203 (Table 3), RFC 10024 |
+| `ClientHello` delta (`X25519` → `X25519MLKEM768`) | **+1,184 B − 8 B** ¹ | FIPS 203 (Table 3), RFC 10024 |
+| `ServerHello` delta (`X25519` → `MLKEM1024`) | **+1,536 B** (`1,568 − 32`) | FIPS 203 (Table 3) |
+| `ClientHello` delta (`X25519` → `MLKEM1024`) | **+1,528 B** (`1,568 − 32 − 8` ¹) | FIPS 203 (Table 3) |
+| `CertificateVerify` for `ML-DSA-44 / 65 / 87` | **2,420 / 3,309 / 4,627 B** + 8 B framing | FIPS 204 (Table 2) |
+| `ML-DSA-65` leaf + 1 intermediate CA | **> 14,600 B** & chain verified (`code 0`) | RFC 6928, RFC 8446 §4.4.2 |
 
-¹ OpenSSL sends the 8-byte `ec_point_formats` extension only when a pure ECDHE group is
-offered, so offering X25519MLKEM768 alone saves those 8 bytes. Found with `s_client -trace`.
-
-CI runs the whole suite on Alpine Linux with OpenSSL 3.5 on every push and fails, instead of
-skipping, if OpenSSL is older than 3.5.
+¹ OpenSSL emits the 8-byte `ec_point_formats` extension only when a pure ECDHE group is offered; omitting it saves 8 bytes on pure ML-KEM and PQ/T hybrid offers.
 
 ## Full results
 
-First full run: 11 Nov 2026 · Windows 11 laptop (Intel, family 6 model 183) · OpenSSL 3.5.6
-(Git for Windows) · Python 3.11.9 · 3 runs × 3 s per pair.
-Raw data: [`results/windows-openssl-3.5.6.json`](results/windows-openssl-3.5.6.json).
+### Linux run (primary dataset)
+
+29 Dec 2026 · Linux `6.18.65` x86_64 (Docker `alpine:3.22`) · **OpenSSL 3.5.10** · Python 3.12.16 ·
+1 warmup + 3 runs × 2 s per pair (42 rows = 6 signatures × 7 groups).
+Raw data: [`results/linux-openssl-3.5.10.json`](results/linux-openssl-3.5.10.json).
 
 <details>
-<summary><b>All 30 combinations</b> (sizes in bytes, including the 4-byte handshake header)</summary>
+<summary><b>All 42 combinations</b> (Linux OpenSSL 3.5.10, sizes in bytes incl. 4-byte handshake header)</summary>
 
-| Signature | Group | ClientHello | ServerHello | Certificate | CertificateVerify | Client sent | Server sent | Handshakes/s (median) | Client CPU ms/hs (median) |
+| Signature | Group | ClientHello | ServerHello | Certificate | CertificateVerify | Client sent | Server sent | Handshakes/s (median, min–max) | Client CPU ms/hs (median) |
 |---|---|--:|--:|--:|--:|--:|--:|--:|--:|
-| ecdsa-p256 | X25519 | 219 | 122 | 397 | 78 | 304 | 754 | 1267.2 | 0.236 |
-| ecdsa-p256 | secp256r1 | 252 | 155 | 397 | 80 | 337 | 789 | 1248.0 | 0.260 |
-| ecdsa-p256 | X25519MLKEM768 | 1395 | 1210 | 397 | 79 | 1480 | 1843 | 1178.0 | 0.325 |
-| ecdsa-p256 | SecP256r1MLKEM768 | 1428 | 1243 | 397 | 78 | 1513 | 1875 | 845.8 | 0.419 |
-| ecdsa-p256 | MLKEM768 | 1363 | 1178 | 397 | 79 | 1448 | 1811 | 1161.4 | 0.220 |
-| ed25519 | X25519 | 219 | 122 | 333 | 72 | 304 | 684 | 1240.8 | 0.232 |
-| ed25519 | secp256r1 | 252 | 155 | 333 | 72 | 337 | 717 | 1171.5 | 0.227 |
-| ed25519 | X25519MLKEM768 | 1395 | 1210 | 333 | 72 | 1480 | 1772 | 1099.6 | 0.301 |
-| ed25519 | SecP256r1MLKEM768 | 1428 | 1243 | 333 | 72 | 1513 | 1805 | 1003.5 | 0.294 |
-| ed25519 | MLKEM768 | 1363 | 1178 | 333 | 72 | 1448 | 1740 | 1343.5 | 0.234 |
-| rsa-2048 | X25519 | 219 | 122 | 794 | 264 | 304 | 1337 | 900.0 | 0.146 |
-| rsa-2048 | secp256r1 | 252 | 155 | 794 | 264 | 337 | 1370 | 848.2 | 0.230 |
-| rsa-2048 | X25519MLKEM768 | 1395 | 1210 | 794 | 264 | 1480 | 2425 | 558.8 | 0.383 |
-| rsa-2048 | SecP256r1MLKEM768 | 1428 | 1243 | 794 | 264 | 1513 | 2458 | 658.7 | 0.362 |
-| rsa-2048 | MLKEM768 | 1363 | 1178 | 794 | 264 | 1448 | 2393 | 738.0 | 0.236 |
-| mldsa44 | X25519 | 219 | 122 | 3994 | 2428 | 304 | 6701 | 830.8 | 0.352 |
-| mldsa44 | secp256r1 | 252 | 155 | 3994 | 2428 | 337 | 6734 | 810.2 | 0.369 |
-| mldsa44 | X25519MLKEM768 | 1395 | 1210 | 3994 | 2428 | 1480 | 7789 | 789.2 | 0.340 |
-| mldsa44 | SecP256r1MLKEM768 | 1428 | 1243 | 3994 | 2428 | 1513 | 7822 | 758.2 | 0.349 |
-| mldsa44 | MLKEM768 | 1363 | 1178 | 3994 | 2428 | 1448 | 7757 | 846.5 | 0.289 |
-| mldsa65 | X25519 | 219 | 122 | 5523 | 3317 | 304 | 9119 | 657.8 | 0.310 |
-| mldsa65 | secp256r1 | 252 | 155 | 5523 | 3317 | 337 | 9152 | 646.0 | 0.365 |
-| mldsa65 | X25519MLKEM768 | 1395 | 1210 | 5523 | 3317 | 1480 | 10207 | 625.0 | 0.391 |
-| mldsa65 | SecP256r1MLKEM768 | 1428 | 1243 | 5523 | 3317 | 1513 | 10240 | 605.8 | 0.433 |
-| mldsa65 | MLKEM768 | 1363 | 1178 | 5523 | 3317 | 1448 | 10175 | 657.8 | 0.404 |
-| mldsa87 | X25519 | 219 | 122 | 7481 | 4635 | 304 | 12395 | 577.2 | 0.429 |
-| mldsa87 | secp256r1 | 252 | 155 | 7481 | 4635 | 337 | 12428 | 638.0 | 0.415 |
-| mldsa87 | X25519MLKEM768 | 1395 | 1210 | 7481 | 4635 | 1480 | 13483 | 615.2 | 0.398 |
-| mldsa87 | SecP256r1MLKEM768 | 1428 | 1243 | 7481 | 4635 | 1513 | 13516 | 579.8 | 0.509 |
-| mldsa87 | MLKEM768 | 1363 | 1178 | 7481 | 4635 | 1448 | 13451 | 636.0 | 0.389 |
-
-"Client sent" / "Server sent" are the TLS bytes in each direction until the handshake completes.
+| ecdsa-p256 | X25519 | 212 | 122 | 398 | 79 | 297 | 756 | 504.7 (467.1–571.5) | 0.839 |
+| ecdsa-p256 | secp256r1 | 245 | 155 | 398 | 79 | 330 | 789 | 576.9 (569.1–599.0) | 0.769 |
+| ecdsa-p256 | X25519MLKEM768 | 1388 | 1210 | 398 | 78 | 1473 | 1843 | 437.7 (429.8–465.7) | 1.067 |
+| ecdsa-p256 | SecP256r1MLKEM768 | 1421 | 1243 | 398 | 79 | 1506 | 1877 | 437.9 (428.8–438.7) | 1.036 |
+| ecdsa-p256 | MLKEM768 | 1356 | 1178 | 398 | 79 | 1441 | 1812 | 536.5 (533.2–551.7) | 0.907 |
+| ecdsa-p256 | MLKEM1024 | 1740 | 1658 | 398 | 80 | 1825 | 2293 | 510.8 (510.0–511.9) | 0.945 |
+| ecdsa-p256 | SecP384r1MLKEM1024 | 1837 | 1755 | 398 | 78 | 1922 | 2388 | 217.9 (213.8–219.2) | 2.231 |
+| ed25519 | X25519 | 212 | 122 | 333 | 72 | 297 | 684 | 619.7 (603.4–622.0) | 0.748 |
+| ed25519 | secp256r1 | 245 | 155 | 333 | 72 | 330 | 717 | 574.9 (564.7–583.8) | 0.794 |
+| ed25519 | X25519MLKEM768 | 1388 | 1210 | 333 | 72 | 1473 | 1772 | 450.0 (424.2–452.5) | 1.067 |
+| ed25519 | SecP256r1MLKEM768 | 1421 | 1243 | 333 | 72 | 1506 | 1805 | 457.9 (454.1–461.5) | 1.019 |
+| ed25519 | MLKEM768 | 1356 | 1178 | 333 | 72 | 1441 | 1740 | 531.0 (511.7–554.7) | 0.898 |
+| ed25519 | MLKEM1024 | 1740 | 1658 | 333 | 72 | 1825 | 2220 | 511.3 (508.1–512.0) | 0.970 |
+| ed25519 | SecP384r1MLKEM1024 | 1837 | 1755 | 333 | 72 | 1922 | 2317 | 207.8 (199.9–215.1) | 2.317 |
+| rsa-2048 | X25519 | 212 | 122 | 794 | 264 | 297 | 1337 | 425.9 (420.6–434.2) | 0.642 |
+| rsa-2048 | secp256r1 | 245 | 155 | 794 | 264 | 330 | 1370 | 398.7 (386.7–407.7) | 0.711 |
+| rsa-2048 | X25519MLKEM768 | 1388 | 1210 | 794 | 264 | 1473 | 2425 | 345.0 (341.9–350.8) | 0.919 |
+| rsa-2048 | SecP256r1MLKEM768 | 1421 | 1243 | 794 | 264 | 1506 | 2458 | 323.9 (308.1–333.2) | 1.040 |
+| rsa-2048 | MLKEM768 | 1356 | 1178 | 794 | 264 | 1441 | 2393 | 354.2 (344.2–360.4) | 0.873 |
+| rsa-2048 | MLKEM1024 | 1740 | 1658 | 794 | 264 | 1825 | 2873 | 350.0 (340.0–362.7) | 0.910 |
+| rsa-2048 | SecP384r1MLKEM1024 | 1837 | 1755 | 794 | 264 | 1922 | 2970 | 183.9 (180.4–186.1) | 2.151 |
+| mldsa44 | X25519 | 212 | 122 | 3994 | 2428 | 297 | 6701 | 314.7 (313.5–319.6) | 0.957 |
+| mldsa44 | secp256r1 | 245 | 155 | 3994 | 2428 | 330 | 6734 | 305.3 (296.9–307.5) | 1.040 |
+| mldsa44 | X25519MLKEM768 | 1388 | 1210 | 3994 | 2428 | 1473 | 7789 | 267.8 (266.6–273.9) | 1.269 |
+| mldsa44 | SecP256r1MLKEM768 | 1421 | 1243 | 3994 | 2428 | 1506 | 7822 | 253.2 (247.5–265.8) | 1.306 |
+| mldsa44 | MLKEM768 | 1356 | 1178 | 3994 | 2428 | 1441 | 7757 | 292.4 (269.9–292.6) | 1.162 |
+| mldsa44 | MLKEM1024 | 1740 | 1658 | 3994 | 2428 | 1825 | 8237 | 282.9 (274.9–297.8) | 1.213 |
+| mldsa44 | SecP384r1MLKEM1024 | 1837 | 1755 | 3994 | 2428 | 1922 | 8334 | 179.4 (174.7–184.2) | 2.441 |
+| mldsa65 | X25519 | 212 | 122 | 5523 | 3317 | 297 | 9119 | 209.0 (186.3–231.8) | 1.278 |
+| mldsa65 | secp256r1 | 245 | 155 | 5523 | 3317 | 330 | 9152 | 227.7 (227.2–237.6) | 1.217 |
+| mldsa65 | X25519MLKEM768 | 1388 | 1210 | 5523 | 3317 | 1473 | 10207 | 226.6 (216.0–234.8) | 1.349 |
+| mldsa65 | SecP256r1MLKEM768 | 1421 | 1243 | 5523 | 3317 | 1506 | 10240 | 226.2 (224.3–232.8) | 1.431 |
+| mldsa65 | MLKEM768 | 1356 | 1178 | 5523 | 3317 | 1441 | 10175 | 232.9 (229.1–233.4) | 1.271 |
+| mldsa65 | MLKEM1024 | 1740 | 1658 | 5523 | 3317 | 1825 | 10655 | 225.2 (221.9–225.2) | 1.376 |
+| mldsa65 | SecP384r1MLKEM1024 | 1837 | 1755 | 5523 | 3317 | 1922 | 10752 | 151.7 (147.3–157.4) | 2.703 |
+| mldsa87 | X25519 | 212 | 122 | 7481 | 4635 | 297 | 12395 | 193.3 (191.9–197.3) | 1.483 |
+| mldsa87 | secp256r1 | 245 | 155 | 7481 | 4635 | 330 | 12428 | 192.0 (160.5–194.0) | 1.493 |
+| mldsa87 | X25519MLKEM768 | 1388 | 1210 | 7481 | 4635 | 1473 | 13483 | 184.3 (181.2–187.4) | 1.746 |
+| mldsa87 | SecP256r1MLKEM768 | 1421 | 1243 | 7481 | 4635 | 1506 | 13516 | 182.1 (181.7–185.3) | 1.835 |
+| mldsa87 | MLKEM768 | 1356 | 1178 | 7481 | 4635 | 1441 | 13451 | 202.8 (195.5–209.6) | 1.608 |
+| mldsa87 | MLKEM1024 | 1740 | 1658 | 7481 | 4635 | 1825 | 13931 | 181.7 (180.4–193.7) | 1.719 |
+| mldsa87 | SecP384r1MLKEM1024 | 1837 | 1755 | 7481 | 4635 | 1922 | 14028 | 137.4 (128.8–141.9) | 3.075 |
 
 </details>
 
+### Baseline Windows run (OpenSSL 3.5.6, 11 Nov 2026)
+
+30 rows (5 groups, self-signed leaf, Intel laptop): [`results/windows-openssl-3.5.6.json`](results/windows-openssl-3.5.6.json) · [`results/windows-openssl-3.5.6.md`](results/windows-openssl-3.5.6.md).
+Server byte totals match the Linux OpenSSL 3.5.10 run byte-for-byte on every fixed-length signature;
+`ClientHello` is 7 bytes shorter on Linux OpenSSL 3.5.10 (`1,388 B` vs `1,395 B`).
+
 ## Limitations
 
-Read these before quoting a number from this repository.
-
-- **Loopback on one machine.** Client and server share a CPU and there is no network delay or
-  loss, so throughput reflects CPU cost only. Over a real network the extra bytes matter more.
-- **Self-signed leaf only.** Real chains include at least one intermediate certificate, so a
-  real ML-DSA chain is bigger than measured here. Back-of-the-envelope, not measured: one
-  ML-DSA-65 intermediate adds about 5.5 KB, taking the server's flight above 14.6 KB, the
-  10-segment initial congestion window of RFC 6928 with a 1,460-byte MSS. Whether that costs an
-  extra round trip depends on the TCP stack and the network; that is the next thing to measure.
-- **Throughput is noisy on a laptop.** Run-to-run spread reaches 17 % in some rows (Ed25519 +
-  X25519MLKEM768: 978 to 1,146 handshakes/s), so differences of about 10 % or less mean
-  nothing here. The client-CPU column is an order of magnitude, not a precise figure.
-- **Wall time includes process start-up** (a few ms per multi-second run), because `s_time`
-  reports whole seconds only.
-- **ECDSA sizes move by a byte or two** between runs, because DER-encoded ECDSA signatures have
-  variable length. ML-DSA, Ed25519 and RSA sizes are fixed.
-- **The harness does not load your own OpenSSL configuration** for the `s_time` runs.
-- CI checks that everything builds and runs; it makes no performance claims.
+> [!WARNING]
+> **Read these before quoting throughput or latency numbers from this repository.**
+>
+> - **Loopback throughput measures CPU only** (shared host CPU, no RTT or packet loss). In the Linux VM container, run-to-run spread reaches 22 % (`mldsa65 + X25519`: 186.3–231.8 hs/s), so small differences (<15 %) are noise. Absolute `hs/s` differs strongly across CPUs (compare relative ratios within one environment only).
+> - **No `tc netem` RTT/loss dataset yet:** `docker-compose.netem.yml` and `scripts/netem_capture.py` support `NETEM_ARGS`, but this build host's kernel omits `sch_netem`. Crossing `IW10` is therefore measured in bytes and wire MSS segments, not yet in WAN round trips.
+> - **Docker `veth` TSO/GSO is active** in the bridge capture (`tso_observed: true`), so wire segment counts are computed from captured packet payloads divided by the negotiated effective MSS (`1,448 B`).
+> - **No SLH-DSA TLS 1.3 row:** OpenSSL 3.5.10 can generate SLH-DSA X.509 certificates (`slh-dsa-sha2-128f`), but `openssl s_server` rejects them in TLS 1.3 (`ssl_set_cert:unknown certificate type`).
+> - **ECDSA lengths jitter by ±1–2 B** because ASN.1 DER signatures have variable length. ML-DSA, Ed25519, and RSA sizes are fixed.
+> - **`s_time` ignores user `OPENSSL_CONF`** (overridden to pin the group) and reports whole seconds only; wall time includes a few ms of process startup.
 
 ## Repository layout
 
 ```text
 pqtls/
-  openssl.py     find OpenSSL >= 3.5, run it asynchronously with timeouts
-  certs.py       self-signed credentials for each signature algorithm
-  handshake.py   s_server / s_client orchestration and the -msg parser
-  latency.py     s_time throughput with the client pinned to one group
-  bench.py       CLI: the measurement matrix, JSON and Markdown output
-  plot.py        SVG charts from a results file (standard library only)
-tests/           unit tests and end-to-end checks against FIPS 203/204
-results/         raw results of each published run
-docs/            generated charts
+  openssl.py             find OpenSSL >= 3.5, run asynchronously with timeouts
+  certs.py               self-signed & Root -> Intermediate(s) -> Leaf X.509 chains
+  handshake.py           s_server (-cert_chain) / s_client (-CAfile) & -msg parser
+  latency.py             s_time throughput pinned via validated OPENSSL_CONF
+  bench.py               CLI: matrix, --warmup, --bytes-only, --intermediates, JSON/MD
+  chains.py              curated homogeneous, mixed & deep chain matrix vs IW10
+  plot.py                4 light/dark SVG chart sets (stdlib only)
+scripts/
+  netem_capture.py       Docker bridge tcpdump capture, stdlib PCAP parser, optional netem
+tests/                   22 unit & integration tests (FIPS 203/204, chains, plots)
+results/                 Linux 3.5.10 (matrix, chains, TCP segs) & Windows 3.5.6 datasets
+docs/                    8 generated SVGs (light/dark) & social preview
+Dockerfile               reproducible Alpine 3.22 + OpenSSL 3.5 container
+docker-compose.netem.yml two-container MTU-1500 bridge setup
+pyproject.toml           PEP 621 metadata, `pqtls` entry point, ruff & mypy --strict config
 ```
 
 ## Roadmap
 
-- [x] Per-message handshake sizes and throughput, 6 signatures x 5 groups
-- [x] Size checks against FIPS 203/204, negative control for group pinning, CI on Linux
-- [ ] Certificate chains with an intermediate CA
-- [ ] Packet captures (pcap) per handshake, for inspection in Wireshark
-- [ ] Real-network conditions (RTT, loss) in containers, to test the congestion-window question
-- [ ] A Rust client on rustls, to compare implementations
+- [x] Per-message handshake sizes and throughput, 6 signatures × 7 groups (Windows 3.5.6 & Linux 3.5.10)
+- [x] Size checks against FIPS 203/204, negative control for group pinning, `ruff` + `mypy --strict` + Alpine CI
+- [x] Certificate chains with 1–2 intermediate CAs (homogeneous and mixed `ECDSA`/`ML-DSA`) vs `IW10`
+- [x] Packet captures (pcap) & wire-MSS TCP segment counting on an MTU-1500 Docker bridge
+- [ ] Published `tc netem` RTT/loss dataset (run `docker-compose.netem.yml` on a kernel with `sch_netem`)
+- [ ] A Rust client on `rustls` (`aws-lc-rs`), to compare stacks
 
 ## References
 
 1. NIST, **FIPS 203**, *Module-Lattice-Based Key-Encapsulation Mechanism Standard*, Aug 2024. https://csrc.nist.gov/pubs/fips/203/final
 2. NIST, **FIPS 204**, *Module-Lattice-Based Digital Signature Standard*, Aug 2024. https://csrc.nist.gov/pubs/fips/204/final
 3. IETF, **RFC 10024**, *Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3*, Aug 2026. https://datatracker.ietf.org/doc/rfc10024/
-4. IETF, **draft-ietf-tls-mldsa**, *Use of ML-DSA in TLS 1.3*. https://datatracker.ietf.org/doc/draft-ietf-tls-mldsa/
-5. IETF, **RFC 8446**, *The Transport Layer Security (TLS) Protocol Version 1.3*. https://www.rfc-editor.org/rfc/rfc8446
-6. IETF, **RFC 6928**, *Increasing TCP's Initial Window*. https://www.rfc-editor.org/rfc/rfc6928
-7. OpenSSL, **3.5 release notes** (ML-KEM, ML-DSA, SLH-DSA; X25519MLKEM768 in the default key shares). https://github.com/openssl/openssl/blob/openssl-3.5/NEWS.md
+4. IETF, **draft-ietf-tls-mldsa-06**, *Use of ML-DSA in TLS 1.3*, Sep 2026. https://datatracker.ietf.org/doc/draft-ietf-tls-mldsa/
+5. IETF, **draft-ietf-plants-merkle-tree-certs-09**, *Merkle Tree Certificates*, Dec 2026. https://datatracker.ietf.org/doc/draft-ietf-plants-merkle-tree-certs/
+6. IETF, **RFC 8446**, *The Transport Layer Security (TLS) Protocol Version 1.3*. https://www.rfc-editor.org/rfc/rfc8446
+7. IETF, **RFC 6928**, *Increasing TCP's Initial Window*. https://www.rfc-editor.org/rfc/rfc6928
+8. OpenSSL, **3.5 release notes** (`ML-KEM`, `ML-DSA`, `SLH-DSA`, default `X25519MLKEM768`). https://github.com/openssl/openssl/blob/openssl-3.5/NEWS.md
 
-Background notes on the standards: [pqc-notes](https://github.com/Danix29/pqc-notes).
+Companion study notes: **[pqc-notes](https://github.com/Danix29/pqc-notes)** ([Note 01: standardization status](https://github.com/Danix29/pqc-notes/blob/main/notes/01-standardization-status.md) · [Note 02: HNDL & crypto-agility](https://github.com/Danix29/pqc-notes/blob/main/notes/02-hndl-and-crypto-agility.md)).
 
 ## Security and license
 

@@ -1,0 +1,2034 @@
+{
+  "environment": {
+    "date_utc": "2026-12-29T16:49:24+00:00",
+    "openssl": "OpenSSL 3.5.10 1 Dec 2026 (Library: OpenSSL 3.5.10 1 Dec 2026)",
+    "python": "3.12.16",
+    "platform": "Linux-6.18.65-x86_64-with",
+    "machine": "x86_64",
+    "processor": "",
+    "seconds_per_run": 2,
+    "runs": 3,
+    "warmup_runs": 1,
+    "intermediates": 0,
+    "ca_signature": null,
+    "bytes_only": false
+  },
+  "results": [
+    {
+      "signature": "ecdsa-p256",
+      "group": "X25519",
+      "cert_der_len": 385,
+      "handshake": {
+        "group": "X25519",
+        "peer_signature": "ecdsa_secp256r1_sha256",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 756,
+        "bytes_written": 297,
+        "sent": {
+          "ClientHello": 212,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 122,
+          "EncryptedExtensions": 6,
+          "Certificate": 398,
+          "CertificateVerify": 79,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 1402,
+          "wall_seconds": 3.001668354000003,
+          "client_user_seconds": 1.27
+        },
+        {
+          "connections": 1513,
+          "wall_seconds": 2.997856486000046,
+          "client_user_seconds": 1.27
+        },
+        {
+          "connections": 1714,
+          "wall_seconds": 2.999141559999998,
+          "client_user_seconds": 1.34
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 385,
+      "median_per_second": 504.6939395083427,
+      "min_per_second": 467.0735853052201,
+      "max_per_second": 571.4968652563372,
+      "median_client_cpu_ms": 0.8393919365499009
+    },
+    {
+      "signature": "ecdsa-p256",
+      "group": "secp256r1",
+      "cert_der_len": 385,
+      "handshake": {
+        "group": "secp256r1",
+        "peer_signature": "ecdsa_secp256r1_sha256",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 789,
+        "bytes_written": 330,
+        "sent": {
+          "ClientHello": 245,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 155,
+          "EncryptedExtensions": 6,
+          "Certificate": 398,
+          "CertificateVerify": 79,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 1730,
+          "wall_seconds": 2.998986006999985,
+          "client_user_seconds": 1.33
+        },
+        {
+          "connections": 1797,
+          "wall_seconds": 2.9998076800000035,
+          "client_user_seconds": 1.35
+        },
+        {
+          "connections": 1707,
+          "wall_seconds": 2.9994806550000703,
+          "client_user_seconds": 1.37
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 385,
+      "median_per_second": 576.8616445565192,
+      "min_per_second": 569.0985194901882,
+      "max_per_second": 599.0384023551796,
+      "median_client_cpu_ms": 0.7687861271676301
+    },
+    {
+      "signature": "ecdsa-p256",
+      "group": "X25519MLKEM768",
+      "cert_der_len": 385,
+      "handshake": {
+        "group": "X25519MLKEM768",
+        "peer_signature": "ecdsa_secp256r1_sha256",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 1843,
+        "bytes_written": 1473,
+        "sent": {
+          "ClientHello": 1388,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1210,
+          "EncryptedExtensions": 6,
+          "Certificate": 398,
+          "CertificateVerify": 78,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 1290,
+          "wall_seconds": 3.0017228280000836,
+          "client_user_seconds": 1.33
+        },
+        {
+          "connections": 1397,
+          "wall_seconds": 3.0000618299998223,
+          "client_user_seconds": 1.49
+        },
+        {
+          "connections": 1312,
+          "wall_seconds": 2.9973307619998195,
+          "client_user_seconds": 1.44
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 385,
+      "median_per_second": 437.722795439711,
+      "min_per_second": 429.7532030495535,
+      "max_per_second": 465.6570694744924,
+      "median_client_cpu_ms": 1.066571224051539
+    },
+    {
+      "signature": "ecdsa-p256",
+      "group": "SecP256r1MLKEM768",
+      "cert_der_len": 385,
+      "handshake": {
+        "group": "SecP256r1MLKEM768",
+        "peer_signature": "ecdsa_secp256r1_sha256",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 1877,
+        "bytes_written": 1506,
+        "sent": {
+          "ClientHello": 1421,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1243,
+          "EncryptedExtensions": 6,
+          "Certificate": 398,
+          "CertificateVerify": 79,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 1313,
+          "wall_seconds": 2.9984235229999285,
+          "client_user_seconds": 1.36
+        },
+        {
+          "connections": 1286,
+          "wall_seconds": 2.9991192229999797,
+          "client_user_seconds": 1.36
+        },
+        {
+          "connections": 1317,
+          "wall_seconds": 3.001753732999987,
+          "client_user_seconds": 1.34
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 385,
+      "median_per_second": 437.89677806634234,
+      "min_per_second": 428.7925568739582,
+      "max_per_second": 438.7435203366184,
+      "median_client_cpu_ms": 1.0357958872810358
+    },
+    {
+      "signature": "ecdsa-p256",
+      "group": "MLKEM768",
+      "cert_der_len": 385,
+      "handshake": {
+        "group": "MLKEM768",
+        "peer_signature": "ecdsa_secp256r1_sha256",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 1812,
+        "bytes_written": 1441,
+        "sent": {
+          "ClientHello": 1356,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1178,
+          "EncryptedExtensions": 6,
+          "Certificate": 398,
+          "CertificateVerify": 79,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 1655,
+          "wall_seconds": 2.9997124890001032,
+          "client_user_seconds": 1.45
+        },
+        {
+          "connections": 1599,
+          "wall_seconds": 2.9988025929999367,
+          "client_user_seconds": 1.45
+        },
+        {
+          "connections": 1609,
+          "wall_seconds": 2.999243815,
+          "client_user_seconds": 1.48
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 385,
+      "median_per_second": 536.4685564917969,
+      "min_per_second": 533.2128242560959,
+      "max_per_second": 551.7195418123764,
+      "median_client_cpu_ms": 0.906816760475297
+    },
+    {
+      "signature": "ecdsa-p256",
+      "group": "MLKEM1024",
+      "cert_der_len": 385,
+      "handshake": {
+        "group": "MLKEM1024",
+        "peer_signature": "ecdsa_secp256r1_sha256",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 2293,
+        "bytes_written": 1825,
+        "sent": {
+          "ClientHello": 1740,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1658,
+          "EncryptedExtensions": 6,
+          "Certificate": 398,
+          "CertificateVerify": 80,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 1530,
+          "wall_seconds": 2.999716729000056,
+          "client_user_seconds": 1.48
+        },
+        {
+          "connections": 1535,
+          "wall_seconds": 2.99853436300009,
+          "client_user_seconds": 1.45
+        },
+        {
+          "connections": 1532,
+          "wall_seconds": 2.999417231000052,
+          "client_user_seconds": 1.44
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 385,
+      "median_per_second": 510.76588617489784,
+      "min_per_second": 510.04816061749256,
+      "max_per_second": 511.91676138211864,
+      "median_client_cpu_ms": 0.9446254071661238
+    },
+    {
+      "signature": "ecdsa-p256",
+      "group": "SecP384r1MLKEM1024",
+      "cert_der_len": 385,
+      "handshake": {
+        "group": "SecP384r1MLKEM1024",
+        "peer_signature": "ecdsa_secp256r1_sha256",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 2388,
+        "bytes_written": 1922,
+        "sent": {
+          "ClientHello": 1837,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1755,
+          "EncryptedExtensions": 6,
+          "Certificate": 398,
+          "CertificateVerify": 78,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 653,
+          "wall_seconds": 2.9967601599998943,
+          "client_user_seconds": 1.45
+        },
+        {
+          "connections": 641,
+          "wall_seconds": 2.998503817000028,
+          "client_user_seconds": 1.43
+        },
+        {
+          "connections": 658,
+          "wall_seconds": 3.001931893999881,
+          "client_user_seconds": 1.51
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 385,
+      "median_per_second": 217.90198919356396,
+      "min_per_second": 213.7732813164513,
+      "max_per_second": 219.1921813133666,
+      "median_client_cpu_ms": 2.230889235569423
+    },
+    {
+      "signature": "ed25519",
+      "group": "X25519",
+      "cert_der_len": 320,
+      "handshake": {
+        "group": "X25519",
+        "peer_signature": "ed25519",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 684,
+        "bytes_written": 297,
+        "sent": {
+          "ClientHello": 212,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 122,
+          "EncryptedExtensions": 6,
+          "Certificate": 333,
+          "CertificateVerify": 72,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 1859,
+          "wall_seconds": 2.9999119940000583,
+          "client_user_seconds": 1.39
+        },
+        {
+          "connections": 1810,
+          "wall_seconds": 2.9997561229999974,
+          "client_user_seconds": 1.39
+        },
+        {
+          "connections": 1865,
+          "wall_seconds": 2.9986154499999884,
+          "client_user_seconds": 1.37
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 320,
+      "median_per_second": 619.684845328154,
+      "min_per_second": 603.3823836951967,
+      "max_per_second": 621.953708669115,
+      "median_client_cpu_ms": 0.7477138246369016
+    },
+    {
+      "signature": "ed25519",
+      "group": "secp256r1",
+      "cert_der_len": 320,
+      "handshake": {
+        "group": "secp256r1",
+        "peer_signature": "ed25519",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 717,
+        "bytes_written": 330,
+        "sent": {
+          "ClientHello": 245,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 155,
+          "EncryptedExtensions": 6,
+          "Certificate": 333,
+          "CertificateVerify": 72,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 1725,
+          "wall_seconds": 3.000316939999948,
+          "client_user_seconds": 1.37
+        },
+        {
+          "connections": 1694,
+          "wall_seconds": 2.999945923000041,
+          "client_user_seconds": 1.42
+        },
+        {
+          "connections": 1751,
+          "wall_seconds": 2.9993852090001383,
+          "client_user_seconds": 1.35
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 320,
+      "median_per_second": 574.9392595836991,
+      "min_per_second": 564.6768453432475,
+      "max_per_second": 583.7863021881426,
+      "median_client_cpu_ms": 0.7942028985507247
+    },
+    {
+      "signature": "ed25519",
+      "group": "X25519MLKEM768",
+      "cert_der_len": 320,
+      "handshake": {
+        "group": "X25519MLKEM768",
+        "peer_signature": "ed25519",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 1772,
+        "bytes_written": 1473,
+        "sent": {
+          "ClientHello": 1388,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1210,
+          "EncryptedExtensions": 6,
+          "Certificate": 333,
+          "CertificateVerify": 72,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 1358,
+          "wall_seconds": 3.0011709499999597,
+          "client_user_seconds": 1.41
+        },
+        {
+          "connections": 1272,
+          "wall_seconds": 2.9983240500000647,
+          "client_user_seconds": 1.36
+        },
+        {
+          "connections": 1350,
+          "wall_seconds": 2.9996846519998144,
+          "client_user_seconds": 1.44
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 320,
+      "median_per_second": 450.0473071727686,
+      "min_per_second": 424.2370000000409,
+      "max_per_second": 452.4900522577757,
+      "median_client_cpu_ms": 1.0666666666666667
+    },
+    {
+      "signature": "ed25519",
+      "group": "SecP256r1MLKEM768",
+      "cert_der_len": 320,
+      "handshake": {
+        "group": "SecP256r1MLKEM768",
+        "peer_signature": "ed25519",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 1805,
+        "bytes_written": 1506,
+        "sent": {
+          "ClientHello": 1421,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1243,
+          "EncryptedExtensions": 6,
+          "Certificate": 333,
+          "CertificateVerify": 72,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 1362,
+          "wall_seconds": 2.9991033180001523,
+          "client_user_seconds": 1.42
+        },
+        {
+          "connections": 1384,
+          "wall_seconds": 2.9990030929998284,
+          "client_user_seconds": 1.41
+        },
+        {
+          "connections": 1374,
+          "wall_seconds": 3.000352602000021,
+          "client_user_seconds": 1.38
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 320,
+      "median_per_second": 457.9461757541757,
+      "min_per_second": 454.1357384473844,
+      "max_per_second": 461.4866864360647,
+      "median_client_cpu_ms": 1.01878612716763
+    },
+    {
+      "signature": "ed25519",
+      "group": "MLKEM768",
+      "cert_der_len": 320,
+      "handshake": {
+        "group": "MLKEM768",
+        "peer_signature": "ed25519",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 1740,
+        "bytes_written": 1441,
+        "sent": {
+          "ClientHello": 1356,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1178,
+          "EncryptedExtensions": 6,
+          "Certificate": 333,
+          "CertificateVerify": 72,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 1593,
+          "wall_seconds": 2.9998222180001903,
+          "client_user_seconds": 1.43
+        },
+        {
+          "connections": 1534,
+          "wall_seconds": 2.997940451999966,
+          "client_user_seconds": 1.51
+        },
+        {
+          "connections": 1665,
+          "wall_seconds": 3.0016009080000003,
+          "client_user_seconds": 1.43
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 320,
+      "median_per_second": 531.0314692788568,
+      "min_per_second": 511.6846130071223,
+      "max_per_second": 554.7039899816021,
+      "median_client_cpu_ms": 0.8976773383553045
+    },
+    {
+      "signature": "ed25519",
+      "group": "MLKEM1024",
+      "cert_der_len": 320,
+      "handshake": {
+        "group": "MLKEM1024",
+        "peer_signature": "ed25519",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 2220,
+        "bytes_written": 1825,
+        "sent": {
+          "ClientHello": 1740,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1658,
+          "EncryptedExtensions": 6,
+          "Certificate": 333,
+          "CertificateVerify": 72,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 1536,
+          "wall_seconds": 3.0002757239999482,
+          "client_user_seconds": 1.49
+        },
+        {
+          "connections": 1534,
+          "wall_seconds": 3.000080892000142,
+          "client_user_seconds": 1.5
+        },
+        {
+          "connections": 1523,
+          "wall_seconds": 2.9977133380000396,
+          "client_user_seconds": 1.46
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 320,
+      "median_per_second": 511.31954611306776,
+      "min_per_second": 508.0539158611102,
+      "max_per_second": 511.95294742851655,
+      "median_client_cpu_ms": 0.9700520833333334
+    },
+    {
+      "signature": "ed25519",
+      "group": "SecP384r1MLKEM1024",
+      "cert_der_len": 320,
+      "handshake": {
+        "group": "SecP384r1MLKEM1024",
+        "peer_signature": "ed25519",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 2317,
+        "bytes_written": 1922,
+        "sent": {
+          "ClientHello": 1837,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1755,
+          "EncryptedExtensions": 6,
+          "Certificate": 333,
+          "CertificateVerify": 72,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 623,
+          "wall_seconds": 2.997852042999966,
+          "client_user_seconds": 1.46
+        },
+        {
+          "connections": 600,
+          "wall_seconds": 3.001658296999949,
+          "client_user_seconds": 1.39
+        },
+        {
+          "connections": 645,
+          "wall_seconds": 2.998351434999904,
+          "client_user_seconds": 1.43
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 320,
+      "median_per_second": 207.8154595570236,
+      "min_per_second": 199.88950794288567,
+      "max_per_second": 215.11821211846058,
+      "median_client_cpu_ms": 2.316666666666667
+    },
+    {
+      "signature": "rsa-2048",
+      "group": "X25519",
+      "cert_der_len": 781,
+      "handshake": {
+        "group": "X25519",
+        "peer_signature": "rsa_pss_rsae_sha256",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 1337,
+        "bytes_written": 297,
+        "sent": {
+          "ClientHello": 212,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 122,
+          "EncryptedExtensions": 6,
+          "Certificate": 794,
+          "CertificateVerify": 264,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 1302,
+          "wall_seconds": 2.998882589999994,
+          "client_user_seconds": 0.82
+        },
+        {
+          "connections": 1277,
+          "wall_seconds": 2.998165530000051,
+          "client_user_seconds": 0.82
+        },
+        {
+          "connections": 1262,
+          "wall_seconds": 3.000692756000035,
+          "client_user_seconds": 0.86
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 781,
+      "median_per_second": 425.9271168393355,
+      "min_per_second": 420.5695493070952,
+      "max_per_second": 434.1617122129488,
+      "median_client_cpu_ms": 0.6421299921691465
+    },
+    {
+      "signature": "rsa-2048",
+      "group": "secp256r1",
+      "cert_der_len": 781,
+      "handshake": {
+        "group": "secp256r1",
+        "peer_signature": "rsa_pss_rsae_sha256",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 1370,
+        "bytes_written": 330,
+        "sent": {
+          "ClientHello": 245,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 155,
+          "EncryptedExtensions": 6,
+          "Certificate": 794,
+          "CertificateVerify": 264,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 1223,
+          "wall_seconds": 2.9994159220000256,
+          "client_user_seconds": 0.87
+        },
+        {
+          "connections": 1196,
+          "wall_seconds": 2.999920890000112,
+          "client_user_seconds": 0.82
+        },
+        {
+          "connections": 1160,
+          "wall_seconds": 2.9996628379999493,
+          "client_user_seconds": 0.88
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 781,
+      "median_per_second": 398.67717978388265,
+      "min_per_second": 386.71012798673064,
+      "max_per_second": 407.74605183281733,
+      "median_client_cpu_ms": 0.7113654946852003
+    },
+    {
+      "signature": "rsa-2048",
+      "group": "X25519MLKEM768",
+      "cert_der_len": 781,
+      "handshake": {
+        "group": "X25519MLKEM768",
+        "peer_signature": "rsa_pss_rsae_sha256",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 2425,
+        "bytes_written": 1473,
+        "sent": {
+          "ClientHello": 1388,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1210,
+          "EncryptedExtensions": 6,
+          "Certificate": 794,
+          "CertificateVerify": 264,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 1034,
+          "wall_seconds": 2.997496693999892,
+          "client_user_seconds": 0.95
+        },
+        {
+          "connections": 1052,
+          "wall_seconds": 2.999012617000062,
+          "client_user_seconds": 0.87
+        },
+        {
+          "connections": 1026,
+          "wall_seconds": 3.0005772360000265,
+          "client_user_seconds": 0.95
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 781,
+      "median_per_second": 344.9545088972956,
+      "min_per_second": 341.9342077552144,
+      "max_per_second": 350.78211876691756,
+      "median_client_cpu_ms": 0.9187620889748549
+    },
+    {
+      "signature": "rsa-2048",
+      "group": "SecP256r1MLKEM768",
+      "cert_der_len": 781,
+      "handshake": {
+        "group": "SecP256r1MLKEM768",
+        "peer_signature": "rsa_pss_rsae_sha256",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 2458,
+        "bytes_written": 1506,
+        "sent": {
+          "ClientHello": 1421,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1243,
+          "EncryptedExtensions": 6,
+          "Certificate": 794,
+          "CertificateVerify": 264,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 924,
+          "wall_seconds": 2.9987480219999725,
+          "client_user_seconds": 0.99
+        },
+        {
+          "connections": 1000,
+          "wall_seconds": 3.0009343470001113,
+          "client_user_seconds": 1.01
+        },
+        {
+          "connections": 971,
+          "wall_seconds": 2.9974848060001023,
+          "client_user_seconds": 1.01
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 781,
+      "median_per_second": 323.93825585248584,
+      "min_per_second": 308.1285900719832,
+      "max_per_second": 333.2295493234137,
+      "median_client_cpu_ms": 1.0401647785787849
+    },
+    {
+      "signature": "rsa-2048",
+      "group": "MLKEM768",
+      "cert_der_len": 781,
+      "handshake": {
+        "group": "MLKEM768",
+        "peer_signature": "rsa_pss_rsae_sha256",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 2393,
+        "bytes_written": 1441,
+        "sent": {
+          "ClientHello": 1356,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1178,
+          "EncryptedExtensions": 6,
+          "Certificate": 794,
+          "CertificateVerify": 264,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 1081,
+          "wall_seconds": 2.9995295149999492,
+          "client_user_seconds": 0.9
+        },
+        {
+          "connections": 1032,
+          "wall_seconds": 2.998407092000207,
+          "client_user_seconds": 0.94
+        },
+        {
+          "connections": 1054,
+          "wall_seconds": 2.9754472099998566,
+          "client_user_seconds": 0.92
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 781,
+      "median_per_second": 354.2324651090183,
+      "min_per_second": 344.1827504855464,
+      "max_per_second": 360.38985267328445,
+      "median_client_cpu_ms": 0.872865275142315
+    },
+    {
+      "signature": "rsa-2048",
+      "group": "MLKEM1024",
+      "cert_der_len": 781,
+      "handshake": {
+        "group": "MLKEM1024",
+        "peer_signature": "rsa_pss_rsae_sha256",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 2873,
+        "bytes_written": 1825,
+        "sent": {
+          "ClientHello": 1740,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1658,
+          "EncryptedExtensions": 6,
+          "Certificate": 794,
+          "CertificateVerify": 264,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 1088,
+          "wall_seconds": 2.9994004049999603,
+          "client_user_seconds": 0.99
+        },
+        {
+          "connections": 1020,
+          "wall_seconds": 2.999616316000129,
+          "client_user_seconds": 0.95
+        },
+        {
+          "connections": 1050,
+          "wall_seconds": 2.9996052700000746,
+          "client_user_seconds": 0.93
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 781,
+      "median_per_second": 350.04605789346874,
+      "min_per_second": 340.043489748759,
+      "max_per_second": 362.73916552999015,
+      "median_client_cpu_ms": 0.9099264705882353
+    },
+    {
+      "signature": "rsa-2048",
+      "group": "SecP384r1MLKEM1024",
+      "cert_der_len": 781,
+      "handshake": {
+        "group": "SecP384r1MLKEM1024",
+        "peer_signature": "rsa_pss_rsae_sha256",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 2970,
+        "bytes_written": 1922,
+        "sent": {
+          "ClientHello": 1837,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1755,
+          "EncryptedExtensions": 6,
+          "Certificate": 794,
+          "CertificateVerify": 264,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 551,
+          "wall_seconds": 2.9963352439999653,
+          "client_user_seconds": 1.2
+        },
+        {
+          "connections": 541,
+          "wall_seconds": 2.9985930640000333,
+          "client_user_seconds": 1.16
+        },
+        {
+          "connections": 558,
+          "wall_seconds": 2.9977104449999388,
+          "client_user_seconds": 1.2
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 781,
+      "median_per_second": 183.89130558850323,
+      "min_per_second": 180.41794550085507,
+      "max_per_second": 186.14206082869734,
+      "median_client_cpu_ms": 2.150537634408602
+    },
+    {
+      "signature": "mldsa44",
+      "group": "X25519",
+      "cert_der_len": 3981,
+      "handshake": {
+        "group": "X25519",
+        "peer_signature": "mldsa44",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 6701,
+        "bytes_written": 297,
+        "sent": {
+          "ClientHello": 212,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 122,
+          "EncryptedExtensions": 6,
+          "Certificate": 3994,
+          "CertificateVerify": 2428,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 943,
+          "wall_seconds": 2.996746309999935,
+          "client_user_seconds": 0.89
+        },
+        {
+          "connections": 959,
+          "wall_seconds": 3.0002298800000062,
+          "client_user_seconds": 0.98
+        },
+        {
+          "connections": 940,
+          "wall_seconds": 2.998798188000137,
+          "client_user_seconds": 0.9
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 3981,
+      "median_per_second": 314.6746178858298,
+      "min_per_second": 313.45890622498837,
+      "max_per_second": 319.6421735523806,
+      "median_client_cpu_ms": 0.9574468085106383
+    },
+    {
+      "signature": "mldsa44",
+      "group": "secp256r1",
+      "cert_der_len": 3981,
+      "handshake": {
+        "group": "secp256r1",
+        "peer_signature": "mldsa44",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 6734,
+        "bytes_written": 330,
+        "sent": {
+          "ClientHello": 245,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 155,
+          "EncryptedExtensions": 6,
+          "Certificate": 3994,
+          "CertificateVerify": 2428,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 890,
+          "wall_seconds": 2.997769015999893,
+          "client_user_seconds": 0.98
+        },
+        {
+          "connections": 923,
+          "wall_seconds": 3.0012446360001377,
+          "client_user_seconds": 0.96
+        },
+        {
+          "connections": 916,
+          "wall_seconds": 3.000393011000142,
+          "client_user_seconds": 0.89
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 3981,
+      "median_per_second": 305.2933387865289,
+      "min_per_second": 296.8874503838797,
+      "max_per_second": 307.53907526515866,
+      "median_client_cpu_ms": 1.0400866738894907
+    },
+    {
+      "signature": "mldsa44",
+      "group": "X25519MLKEM768",
+      "cert_der_len": 3981,
+      "handshake": {
+        "group": "X25519MLKEM768",
+        "peer_signature": "mldsa44",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 7789,
+        "bytes_written": 1473,
+        "sent": {
+          "ClientHello": 1388,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1210,
+          "EncryptedExtensions": 6,
+          "Certificate": 3994,
+          "CertificateVerify": 2428,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 798,
+          "wall_seconds": 2.9933193770000344,
+          "client_user_seconds": 1.01
+        },
+        {
+          "connections": 804,
+          "wall_seconds": 3.002151566000066,
+          "client_user_seconds": 1.02
+        },
+        {
+          "connections": 821,
+          "wall_seconds": 2.9973129590000553,
+          "client_user_seconds": 1.09
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 3981,
+      "median_per_second": 267.80793118690343,
+      "min_per_second": 266.59367060249076,
+      "max_per_second": 273.91200426194297,
+      "median_client_cpu_ms": 1.2686567164179106
+    },
+    {
+      "signature": "mldsa44",
+      "group": "SecP256r1MLKEM768",
+      "cert_der_len": 3981,
+      "handshake": {
+        "group": "SecP256r1MLKEM768",
+        "peer_signature": "mldsa44",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 7822,
+        "bytes_written": 1506,
+        "sent": {
+          "ClientHello": 1421,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1243,
+          "EncryptedExtensions": 6,
+          "Certificate": 3994,
+          "CertificateVerify": 2428,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 796,
+          "wall_seconds": 2.995078743999784,
+          "client_user_seconds": 1.03
+        },
+        {
+          "connections": 744,
+          "wall_seconds": 3.0063928249999208,
+          "client_user_seconds": 1.04
+        },
+        {
+          "connections": 758,
+          "wall_seconds": 2.9932233750000705,
+          "client_user_seconds": 0.99
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 3981,
+      "median_per_second": 253.2387012379195,
+      "min_per_second": 247.47265021829594,
+      "max_per_second": 265.7693062643756,
+      "median_client_cpu_ms": 1.3060686015831136
+    },
+    {
+      "signature": "mldsa44",
+      "group": "MLKEM768",
+      "cert_der_len": 3981,
+      "handshake": {
+        "group": "MLKEM768",
+        "peer_signature": "mldsa44",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 7757,
+        "bytes_written": 1441,
+        "sent": {
+          "ClientHello": 1356,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1178,
+          "EncryptedExtensions": 6,
+          "Certificate": 3994,
+          "CertificateVerify": 2428,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 809,
+          "wall_seconds": 2.9971225110000432,
+          "client_user_seconds": 1.0
+        },
+        {
+          "connections": 877,
+          "wall_seconds": 2.999011130999861,
+          "client_user_seconds": 0.97
+        },
+        {
+          "connections": 878,
+          "wall_seconds": 3.0008491600001435,
+          "client_user_seconds": 1.02
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 3981,
+      "median_per_second": 292.4297248965565,
+      "min_per_second": 269.9255692854753,
+      "max_per_second": 292.583849832678,
+      "median_client_cpu_ms": 1.1617312072892938
+    },
+    {
+      "signature": "mldsa44",
+      "group": "MLKEM1024",
+      "cert_der_len": 3981,
+      "handshake": {
+        "group": "MLKEM1024",
+        "peer_signature": "mldsa44",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 8237,
+        "bytes_written": 1825,
+        "sent": {
+          "ClientHello": 1740,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1658,
+          "EncryptedExtensions": 6,
+          "Certificate": 3994,
+          "CertificateVerify": 2428,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 825,
+          "wall_seconds": 3.0008641619999707,
+          "client_user_seconds": 1.07
+        },
+        {
+          "connections": 849,
+          "wall_seconds": 3.0007209600000806,
+          "client_user_seconds": 1.03
+        },
+        {
+          "connections": 893,
+          "wall_seconds": 2.9988024570000107,
+          "client_user_seconds": 1.02
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 3981,
+      "median_per_second": 282.9320057803633,
+      "min_per_second": 274.9208079615861,
+      "max_per_second": 297.7855369951088,
+      "median_client_cpu_ms": 1.2131919905771495
+    },
+    {
+      "signature": "mldsa44",
+      "group": "SecP384r1MLKEM1024",
+      "cert_der_len": 3981,
+      "handshake": {
+        "group": "SecP384r1MLKEM1024",
+        "peer_signature": "mldsa44",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 8334,
+        "bytes_written": 1922,
+        "sent": {
+          "ClientHello": 1837,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1755,
+          "EncryptedExtensions": 6,
+          "Certificate": 3994,
+          "CertificateVerify": 2428,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 538,
+          "wall_seconds": 2.9992024729999684,
+          "client_user_seconds": 1.27
+        },
+        {
+          "connections": 553,
+          "wall_seconds": 3.001594501999989,
+          "client_user_seconds": 1.35
+        },
+        {
+          "connections": 524,
+          "wall_seconds": 2.998745882999856,
+          "client_user_seconds": 1.41
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 3981,
+      "median_per_second": 179.3810204023547,
+      "min_per_second": 174.7397146822611,
+      "max_per_second": 184.2354120889851,
+      "median_client_cpu_ms": 2.4412296564195297
+    },
+    {
+      "signature": "mldsa65",
+      "group": "X25519",
+      "cert_der_len": 5510,
+      "handshake": {
+        "group": "X25519",
+        "peer_signature": "mldsa65",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 9119,
+        "bytes_written": 297,
+        "sent": {
+          "ClientHello": 212,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 122,
+          "EncryptedExtensions": 6,
+          "Certificate": 5523,
+          "CertificateVerify": 3317,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 560,
+          "wall_seconds": 3.005834715999981,
+          "client_user_seconds": 0.79
+        },
+        {
+          "connections": 626,
+          "wall_seconds": 2.995880380000017,
+          "client_user_seconds": 0.8
+        },
+        {
+          "connections": 695,
+          "wall_seconds": 2.9987315599998965,
+          "client_user_seconds": 0.81
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 5510,
+      "median_per_second": 208.9536031475317,
+      "min_per_second": 186.30432239641598,
+      "max_per_second": 231.76465985505683,
+      "median_client_cpu_ms": 1.2779552715654952
+    },
+    {
+      "signature": "mldsa65",
+      "group": "secp256r1",
+      "cert_der_len": 5510,
+      "handshake": {
+        "group": "secp256r1",
+        "peer_signature": "mldsa65",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 9152,
+        "bytes_written": 330,
+        "sent": {
+          "ClientHello": 245,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 155,
+          "EncryptedExtensions": 6,
+          "Certificate": 5523,
+          "CertificateVerify": 3317,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 712,
+          "wall_seconds": 2.996122914000125,
+          "client_user_seconds": 0.86
+        },
+        {
+          "connections": 683,
+          "wall_seconds": 3.0000548410000647,
+          "client_user_seconds": 0.88
+        },
+        {
+          "connections": 682,
+          "wall_seconds": 3.001651552999874,
+          "client_user_seconds": 0.83
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 5510,
+      "median_per_second": 227.66250492018432,
+      "min_per_second": 227.20825117705746,
+      "max_per_second": 237.64045082162818,
+      "median_client_cpu_ms": 1.217008797653959
+    },
+    {
+      "signature": "mldsa65",
+      "group": "X25519MLKEM768",
+      "cert_der_len": 5510,
+      "handshake": {
+        "group": "X25519MLKEM768",
+        "peer_signature": "mldsa65",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 10207,
+        "bytes_written": 1473,
+        "sent": {
+          "ClientHello": 1388,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1210,
+          "EncryptedExtensions": 6,
+          "Certificate": 5523,
+          "CertificateVerify": 3317,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 679,
+          "wall_seconds": 2.9958529460000136,
+          "client_user_seconds": 0.88
+        },
+        {
+          "connections": 704,
+          "wall_seconds": 2.99891699900013,
+          "client_user_seconds": 0.95
+        },
+        {
+          "connections": 649,
+          "wall_seconds": 3.0040881400000217,
+          "client_user_seconds": 0.92
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 5510,
+      "median_per_second": 226.64663861641924,
+      "min_per_second": 216.03893419718216,
+      "max_per_second": 234.75141200464063,
+      "median_client_cpu_ms": 1.3494318181818181
+    },
+    {
+      "signature": "mldsa65",
+      "group": "SecP256r1MLKEM768",
+      "cert_der_len": 5510,
+      "handshake": {
+        "group": "SecP256r1MLKEM768",
+        "peer_signature": "mldsa65",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 10240,
+        "bytes_written": 1506,
+        "sent": {
+          "ClientHello": 1421,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1243,
+          "EncryptedExtensions": 6,
+          "Certificate": 5523,
+          "CertificateVerify": 3317,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 678,
+          "wall_seconds": 2.9970179819999885,
+          "client_user_seconds": 1.01
+        },
+        {
+          "connections": 700,
+          "wall_seconds": 3.00661796899999,
+          "client_user_seconds": 1.0
+        },
+        {
+          "connections": 671,
+          "wall_seconds": 2.9914385590000165,
+          "client_user_seconds": 0.96
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 5510,
+      "median_per_second": 226.22486887701385,
+      "min_per_second": 224.3067964679519,
+      "max_per_second": 232.8197354028394,
+      "median_client_cpu_ms": 1.4307004470938898
+    },
+    {
+      "signature": "mldsa65",
+      "group": "MLKEM768",
+      "cert_der_len": 5510,
+      "handshake": {
+        "group": "MLKEM768",
+        "peer_signature": "mldsa65",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 10175,
+        "bytes_written": 1441,
+        "sent": {
+          "ClientHello": 1356,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1178,
+          "EncryptedExtensions": 6,
+          "Certificate": 5523,
+          "CertificateVerify": 3317,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 698,
+          "wall_seconds": 2.9974216169998726,
+          "client_user_seconds": 0.77
+        },
+        {
+          "connections": 700,
+          "wall_seconds": 2.998503360000086,
+          "client_user_seconds": 0.89
+        },
+        {
+          "connections": 688,
+          "wall_seconds": 3.0035302010001033,
+          "client_user_seconds": 0.94
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 5510,
+      "median_per_second": 232.8668066051482,
+      "min_per_second": 229.0637862642142,
+      "max_per_second": 233.4497967679382,
+      "median_client_cpu_ms": 1.2714285714285714
+    },
+    {
+      "signature": "mldsa65",
+      "group": "MLKEM1024",
+      "cert_der_len": 5510,
+      "handshake": {
+        "group": "MLKEM1024",
+        "peer_signature": "mldsa65",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 10655,
+        "bytes_written": 1825,
+        "sent": {
+          "ClientHello": 1740,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1658,
+          "EncryptedExtensions": 6,
+          "Certificate": 5523,
+          "CertificateVerify": 3317,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 676,
+          "wall_seconds": 3.0015710420000232,
+          "client_user_seconds": 0.93
+        },
+        {
+          "connections": 675,
+          "wall_seconds": 2.997556738000185,
+          "client_user_seconds": 0.88
+        },
+        {
+          "connections": 666,
+          "wall_seconds": 3.001550271000042,
+          "client_user_seconds": 0.93
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 5510,
+      "median_per_second": 225.1833940098579,
+      "min_per_second": 221.88533919776907,
+      "max_per_second": 225.21539238650303,
+      "median_client_cpu_ms": 1.3757396449704142
+    },
+    {
+      "signature": "mldsa65",
+      "group": "SecP384r1MLKEM1024",
+      "cert_der_len": 5510,
+      "handshake": {
+        "group": "SecP384r1MLKEM1024",
+        "peer_signature": "mldsa65",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 10752,
+        "bytes_written": 1922,
+        "sent": {
+          "ClientHello": 1837,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1755,
+          "EncryptedExtensions": 6,
+          "Certificate": 5523,
+          "CertificateVerify": 3317,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 472,
+          "wall_seconds": 2.997851538000077,
+          "client_user_seconds": 1.26
+        },
+        {
+          "connections": 455,
+          "wall_seconds": 2.9991966669999783,
+          "client_user_seconds": 1.23
+        },
+        {
+          "connections": 442,
+          "wall_seconds": 3.0016777049997927,
+          "client_user_seconds": 1.21
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 5510,
+      "median_per_second": 151.70729049093174,
+      "min_per_second": 147.2509854285074,
+      "max_per_second": 157.4460889797365,
+      "median_client_cpu_ms": 2.7032967032967035
+    },
+    {
+      "signature": "mldsa87",
+      "group": "X25519",
+      "cert_der_len": 7468,
+      "handshake": {
+        "group": "X25519",
+        "peer_signature": "mldsa87",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 12395,
+        "bytes_written": 297,
+        "sent": {
+          "ClientHello": 212,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 122,
+          "EncryptedExtensions": 6,
+          "Certificate": 7481,
+          "CertificateVerify": 4635,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 591,
+          "wall_seconds": 2.99576114599995,
+          "client_user_seconds": 0.82
+        },
+        {
+          "connections": 580,
+          "wall_seconds": 3.0000967369999216,
+          "client_user_seconds": 0.86
+        },
+        {
+          "connections": 576,
+          "wall_seconds": 3.0008787070000835,
+          "client_user_seconds": 0.88
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 7468,
+      "median_per_second": 193.3270993721344,
+      "min_per_second": 191.94377921919255,
+      "max_per_second": 197.27874526616546,
+      "median_client_cpu_ms": 1.4827586206896552
+    },
+    {
+      "signature": "mldsa87",
+      "group": "secp256r1",
+      "cert_der_len": 7468,
+      "handshake": {
+        "group": "secp256r1",
+        "peer_signature": "mldsa87",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 12428,
+        "bytes_written": 330,
+        "sent": {
+          "ClientHello": 245,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 155,
+          "EncryptedExtensions": 6,
+          "Certificate": 7481,
+          "CertificateVerify": 4635,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 481,
+          "wall_seconds": 2.9959730570001284,
+          "client_user_seconds": 0.82
+        },
+        {
+          "connections": 576,
+          "wall_seconds": 2.9995207040001333,
+          "client_user_seconds": 0.86
+        },
+        {
+          "connections": 582,
+          "wall_seconds": 3.0004664079999657,
+          "client_user_seconds": 0.85
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 7468,
+      "median_per_second": 192.03067984556722,
+      "min_per_second": 160.5488403429188,
+      "max_per_second": 193.9698436377251,
+      "median_client_cpu_ms": 1.4930555555555556
+    },
+    {
+      "signature": "mldsa87",
+      "group": "X25519MLKEM768",
+      "cert_der_len": 7468,
+      "handshake": {
+        "group": "X25519MLKEM768",
+        "peer_signature": "mldsa87",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 13483,
+        "bytes_written": 1473,
+        "sent": {
+          "ClientHello": 1388,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1210,
+          "EncryptedExtensions": 6,
+          "Certificate": 7481,
+          "CertificateVerify": 4635,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 562,
+          "wall_seconds": 2.999400732999902,
+          "client_user_seconds": 0.95
+        },
+        {
+          "connections": 544,
+          "wall_seconds": 3.0019796320000296,
+          "client_user_seconds": 0.95
+        },
+        {
+          "connections": 553,
+          "wall_seconds": 3.0012615219998224,
+          "client_user_seconds": 0.99
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 7468,
+      "median_per_second": 184.25585239620204,
+      "min_per_second": 181.21375448425914,
+      "max_per_second": 187.37076170475763,
+      "median_client_cpu_ms": 1.7463235294117647
+    },
+    {
+      "signature": "mldsa87",
+      "group": "SecP256r1MLKEM768",
+      "cert_der_len": 7468,
+      "handshake": {
+        "group": "SecP256r1MLKEM768",
+        "peer_signature": "mldsa87",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 13516,
+        "bytes_written": 1506,
+        "sent": {
+          "ClientHello": 1421,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1243,
+          "EncryptedExtensions": 6,
+          "Certificate": 7481,
+          "CertificateVerify": 4635,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 556,
+          "wall_seconds": 2.9999113830001534,
+          "client_user_seconds": 1.0
+        },
+        {
+          "connections": 546,
+          "wall_seconds": 2.998136650999868,
+          "client_user_seconds": 1.02
+        },
+        {
+          "connections": 545,
+          "wall_seconds": 2.9989124799999445,
+          "client_user_seconds": 1.0
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 7468,
+      "median_per_second": 182.1131134292731,
+      "min_per_second": 181.73254592611855,
+      "max_per_second": 185.33880805637503,
+      "median_client_cpu_ms": 1.834862385321101
+    },
+    {
+      "signature": "mldsa87",
+      "group": "MLKEM768",
+      "cert_der_len": 7468,
+      "handshake": {
+        "group": "MLKEM768",
+        "peer_signature": "mldsa87",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 13451,
+        "bytes_written": 1441,
+        "sent": {
+          "ClientHello": 1356,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1178,
+          "EncryptedExtensions": 6,
+          "Certificate": 7481,
+          "CertificateVerify": 4635,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 628,
+          "wall_seconds": 2.9966706810000687,
+          "client_user_seconds": 1.01
+        },
+        {
+          "connections": 609,
+          "wall_seconds": 3.003062301,
+          "client_user_seconds": 0.96
+        },
+        {
+          "connections": 586,
+          "wall_seconds": 2.99748517099988,
+          "client_user_seconds": 0.96
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 7468,
+      "median_per_second": 202.7929956022581,
+      "min_per_second": 195.49721402108761,
+      "max_per_second": 209.56590391521422,
+      "median_client_cpu_ms": 1.60828025477707
+    },
+    {
+      "signature": "mldsa87",
+      "group": "MLKEM1024",
+      "cert_der_len": 7468,
+      "handshake": {
+        "group": "MLKEM1024",
+        "peer_signature": "mldsa87",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 13931,
+        "bytes_written": 1825,
+        "sent": {
+          "ClientHello": 1740,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1658,
+          "EncryptedExtensions": 6,
+          "Certificate": 7481,
+          "CertificateVerify": 4635,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 541,
+          "wall_seconds": 2.998554810999849,
+          "client_user_seconds": 0.93
+        },
+        {
+          "connections": 546,
+          "wall_seconds": 3.004529276000085,
+          "client_user_seconds": 0.97
+        },
+        {
+          "connections": 580,
+          "wall_seconds": 2.994916493000119,
+          "client_user_seconds": 0.98
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 7468,
+      "median_per_second": 181.72563814285317,
+      "min_per_second": 180.4202471188469,
+      "max_per_second": 193.66149318540513,
+      "median_client_cpu_ms": 1.7190388170055453
+    },
+    {
+      "signature": "mldsa87",
+      "group": "SecP384r1MLKEM1024",
+      "cert_der_len": 7468,
+      "handshake": {
+        "group": "SecP384r1MLKEM1024",
+        "peer_signature": "mldsa87",
+        "protocol": "TLSv1.3",
+        "cipher": "TLS_AES_256_GCM_SHA384",
+        "bytes_read": 14028,
+        "bytes_written": 1922,
+        "sent": {
+          "ClientHello": 1837,
+          "Finished": 52
+        },
+        "received": {
+          "ServerHello": 1755,
+          "EncryptedExtensions": 6,
+          "Certificate": 7481,
+          "CertificateVerify": 4635,
+          "Finished": 52
+        }
+      },
+      "runs": [
+        {
+          "connections": 411,
+          "wall_seconds": 2.9903130560001046,
+          "client_user_seconds": 1.26
+        },
+        {
+          "connections": 426,
+          "wall_seconds": 3.001113106000048,
+          "client_user_seconds": 1.31
+        },
+        {
+          "connections": 386,
+          "wall_seconds": 2.995829980000053,
+          "client_user_seconds": 1.24
+        }
+      ],
+      "intermediates": 0,
+      "ca_signature": null,
+      "chain_der_len": 7468,
+      "median_per_second": 137.4438034758009,
+      "min_per_second": 128.84576313639573,
+      "max_per_second": 141.94733252415884,
+      "median_client_cpu_ms": 3.075117370892019
+    }
+  ]
+}
