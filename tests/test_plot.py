@@ -4,12 +4,22 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from pqtls.plot import GROUPS, SIGS, chains_svg, client_svg, segments, svg, throughput_svg
+from pqtls.plot import (
+    GROUPS,
+    SIGS,
+    chains_svg,
+    client_svg,
+    segments,
+    svg,
+    throughput_svg,
+    wan_latency_svg,
+)
 
 RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
 WIN_RESULTS = RESULTS_DIR / "windows-openssl-3.5.6.json"
 LINUX_RESULTS = RESULTS_DIR / "linux-openssl-3.5.10.json"
 LINUX_CHAINS = RESULTS_DIR / "linux-openssl-3.5.10-chains.json"
+LINUX_WAN = RESULTS_DIR / "linux-openssl-3.5.10-wan.json"
 
 
 class Plot(unittest.TestCase):
@@ -58,6 +68,18 @@ class Plot(unittest.TestCase):
                 ch_text = chains_svg(cdata["results"], theme, env=cdata.get("environment"))
                 ET.fromstring(ch_text)
                 self.assertIn("IW10 (14,600 B)", ch_text)
+
+    def test_wan_latency_svg_well_formed(self) -> None:
+        if not LINUX_WAN.exists():
+            self.skipTest("Linux WAN results not generated yet")
+        wdata = json.loads(LINUX_WAN.read_text(encoding="utf-8"))
+        for theme in ("light", "dark"):
+            with self.subTest(theme=theme):
+                w_text = wan_latency_svg(wdata, theme)
+                ET.fromstring(w_text)
+                self.assertIn("2 RTT (200 ms)", w_text)
+                self.assertIn("3 RTT (300 ms)", w_text)
+                self.assertIn("Mobile (60 ms, 1% loss)", w_text)
 
 
 if __name__ == "__main__":

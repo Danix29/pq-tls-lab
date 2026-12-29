@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="438" viewBox="0 0 760 438" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" role="img" aria-label="TLS 1.3 handshake latency (SYN to Finished) over emulated WAN profiles, showing the IW10 extra-RTT cliff at 100 ms RTT and p90 tail latency at 60 ms with 1% loss">
+<rect width="760" height="438" fill="#0d1117"/>
+<text x="20" y="30" font-size="16" font-weight="600" fill="#f0f6fc">Handshake time over emulated WAN (SYN to Finished)</text>
+<text x="20" y="50" font-size="12" fill="#9198a1">Real kernel TCP over MTU-1500 L3 TUN (OpenSSL 3.5.10, fresh IW10 per trial). Mobile whisker reaches p90.</text>
+<rect x="20" y="64" width="10" height="10" rx="2" fill="#3987e5"/>
+<text x="35" y="73" font-size="12" fill="#f0f6fc">Transatlantic (100 ms, 0% loss) p50</text>
+<rect x="290" y="64" width="10" height="10" rx="2" fill="#d95926"/>
+<text x="305" y="73" font-size="12" fill="#f0f6fc">Mobile (60 ms, 1% loss) p50 (whisker: p90)</text>
+<line x1="236.0" y1="96" x2="236.0" y2="402" stroke="#3d444d" stroke-width="1"/>
+<text x="236.0" y="418" font-size="11" fill="#9198a1" text-anchor="middle">0</text>
+<line x1="337.5" y1="96" x2="337.5" y2="402" stroke="#3d444d" stroke-width="1"/>
+<text x="337.5" y="418" font-size="11" fill="#9198a1" text-anchor="middle">100</text>
+<line x1="439.0" y1="96" x2="439.0" y2="402" stroke="#3d444d" stroke-width="1"/>
+<text x="439.0" y="418" font-size="11" fill="#9198a1" text-anchor="middle">200</text>
+<line x1="540.5" y1="96" x2="540.5" y2="402" stroke="#3d444d" stroke-width="1"/>
+<text x="540.5" y="418" font-size="11" fill="#9198a1" text-anchor="middle">300</text>
+<line x1="642.0" y1="96" x2="642.0" y2="402" stroke="#3d444d" stroke-width="1"/>
+<text x="642.0" y="418" font-size="11" fill="#9198a1" text-anchor="middle">400</text>
+<text x="642" y="433" font-size="11" fill="#9198a1" text-anchor="end">ms (SYN → Finished)</text>
+<line x1="439.0" y1="92" x2="439.0" y2="402" stroke="#d29922" stroke-width="1.5" stroke-dasharray="5,3"/>
+<text x="435.0" y="90" font-size="10" font-weight="600" fill="#d29922" text-anchor="end">2 RTT (200 ms)</text>
+<line x1="540.5" y1="92" x2="540.5" y2="402" stroke="#f97583" stroke-width="1.5" stroke-dasharray="5,3"/>
+<text x="544.5" y="90" font-size="10" font-weight="600" fill="#f97583" text-anchor="start">3 RTT (300 ms)</text>
+<text x="226" y="124" font-size="11" font-weight="400" fill="#f0f6fc" text-anchor="end">ECDSA P-256 · X25519 (leaf)</text>
+<rect x="236" y="106" width="208.4" height="12" rx="2" fill="#3987e5"><title>ECDSA P-256 · X25519 (leaf) — Transatlantic 100 ms: p50 205.3 ms (1 segs, 1 burst(s))</title></rect>
+<text x="450.4" y="116" font-size="10" fill="#f0f6fc">205.3 ms</text>
+<rect x="236" y="122" width="126.9" height="12" rx="2" fill="#d95926" fill-opacity="0.88"><title>ECDSA P-256 · X25519 (leaf) — Mobile 60 ms / 1% loss: p50 125.1 ms, p90 125.8 ms</title></rect>
+<text x="370.7" y="132" font-size="10" fill="#9198a1">125 / 126</text>
+<text x="226" y="168" font-size="11" font-weight="400" fill="#f0f6fc" text-anchor="end">ECDSA P-256 · X25519MLKEM768 (leaf)</text>
+<rect x="236" y="150" width="209.2" height="12" rx="2" fill="#3987e5"><title>ECDSA P-256 · X25519MLKEM768 (leaf) — Transatlantic 100 ms: p50 206.1 ms (2 segs, 1 burst(s))</title></rect>
+<text x="451.2" y="160" font-size="10" fill="#f0f6fc">206.1 ms</text>
+<rect x="236" y="166" width="127.4" height="12" rx="2" fill="#d95926" fill-opacity="0.88"><title>ECDSA P-256 · X25519MLKEM768 (leaf) — Mobile 60 ms / 1% loss: p50 125.5 ms, p90 126.4 ms</title></rect>
+<text x="371.3" y="176" font-size="10" fill="#9198a1">125 / 126</text>
+<text x="226" y="212" font-size="11" font-weight="400" fill="#f0f6fc" text-anchor="end">ECDSA P-256 · MLKEM1024 (leaf)</text>
+<rect x="236" y="194" width="208.8" height="12" rx="2" fill="#3987e5"><title>ECDSA P-256 · MLKEM1024 (leaf) — Transatlantic 100 ms: p50 205.7 ms (2 segs, 1 burst(s))</title></rect>
+<text x="450.8" y="204" font-size="10" fill="#f0f6fc">205.7 ms</text>
+<rect x="236" y="210" width="127.7" height="12" rx="2" fill="#d95926" fill-opacity="0.88"><title>ECDSA P-256 · MLKEM1024 (leaf) — Mobile 60 ms / 1% loss: p50 125.8 ms, p90 1145.6 ms</title></rect>
+<line x1="363.7" y1="216.0" x2="637.0" y2="216.0" stroke="#f0f6fc" stroke-width="1.5" stroke-dasharray="4,2"><title>ECDSA P-256 · MLKEM1024 (leaf) — Mobile 60 ms / 1% loss: p50 125.8 ms, p90 1145.6 ms</title></line>
+<polygon points="642.0,216.0 635.0,212.5 635.0,219.5" fill="#f97583"><title>ECDSA P-256 · MLKEM1024 (leaf) — Mobile 60 ms / 1% loss: p50 125.8 ms, p90 1145.6 ms</title></polygon>
+<text x="648.0" y="220" font-size="10" font-weight="600" fill="#f97583">126 / 1,146 (RTO)</text>
+<text x="226" y="256" font-size="11" font-weight="400" fill="#f0f6fc" text-anchor="end">ML-DSA-65 · X25519MLKEM768 (leaf)</text>
+<rect x="236" y="238" width="211.2" height="12" rx="2" fill="#3987e5"><title>ML-DSA-65 · X25519MLKEM768 (leaf) — Transatlantic 100 ms: p50 208.0 ms (8 segs, 1 burst(s))</title></rect>
+<text x="453.2" y="248" font-size="10" fill="#f0f6fc">208.0 ms</text>
+<rect x="236" y="254" width="130.0" height="12" rx="2" fill="#d95926" fill-opacity="0.88"><title>ML-DSA-65 · X25519MLKEM768 (leaf) — Mobile 60 ms / 1% loss: p50 128.1 ms, p90 191.5 ms</title></rect>
+<line x1="366.0" y1="260.0" x2="430.4" y2="260.0" stroke="#f0f6fc" stroke-width="1.5"><title>ML-DSA-65 · X25519MLKEM768 (leaf) — Mobile 60 ms / 1% loss: p50 128.1 ms, p90 191.5 ms</title></line>
+<circle cx="430.4" cy="260.0" r="3" fill="#d95926" stroke="#0d1117" stroke-width="1"><title>ML-DSA-65 · X25519MLKEM768 (leaf) — Mobile 60 ms / 1% loss: p50 128.1 ms, p90 191.5 ms</title></circle>
+<text x="437.4" y="264" font-size="10" fill="#9198a1">128 / 192</text>
+<text x="226" y="300" font-size="11" font-weight="600" fill="#f0f6fc" text-anchor="end">ML-DSA-65 · X25519MLKEM768 (+1 CA)</text>
+<rect x="236" y="282" width="311.1" height="12" rx="2" fill="#3987e5"><title>ML-DSA-65 · X25519MLKEM768 (+1 CA) — Transatlantic 100 ms: p50 306.6 ms (12 segs, 2 burst(s))</title></rect>
+<text x="553.1" y="292" font-size="10" fill="#f0f6fc">306.6 ms (2 bursts)</text>
+<rect x="236" y="298" width="189.7" height="12" rx="2" fill="#d95926" fill-opacity="0.88"><title>ML-DSA-65 · X25519MLKEM768 (+1 CA) — Mobile 60 ms / 1% loss: p50 186.9 ms, p90 188.0 ms</title></rect>
+<line x1="425.7" y1="304.0" x2="426.8" y2="304.0" stroke="#f0f6fc" stroke-width="1.5"><title>ML-DSA-65 · X25519MLKEM768 (+1 CA) — Mobile 60 ms / 1% loss: p50 186.9 ms, p90 188.0 ms</title></line>
+<circle cx="426.8" cy="304.0" r="3" fill="#d95926" stroke="#0d1117" stroke-width="1"><title>ML-DSA-65 · X25519MLKEM768 (+1 CA) — Mobile 60 ms / 1% loss: p50 186.9 ms, p90 188.0 ms</title></circle>
+<text x="433.8" y="308" font-size="10" fill="#9198a1">187 / 188</text>
+<text x="226" y="344" font-size="11" font-weight="600" fill="#f0f6fc" text-anchor="end">ML-DSA-65 · X25519MLKEM768 (+2 CAs)</text>
+<rect x="236" y="326" width="313.2" height="12" rx="2" fill="#3987e5"><title>ML-DSA-65 · X25519MLKEM768 (+2 CAs) — Transatlantic 100 ms: p50 308.5 ms (15 segs, 2 burst(s))</title></rect>
+<text x="555.2" y="336" font-size="10" fill="#f0f6fc">308.5 ms (2 bursts)</text>
+<rect x="236" y="342" width="191.7" height="12" rx="2" fill="#d95926" fill-opacity="0.88"><title>ML-DSA-65 · X25519MLKEM768 (+2 CAs) — Mobile 60 ms / 1% loss: p50 188.8 ms, p90 192.7 ms</title></rect>
+<line x1="427.7" y1="348.0" x2="431.6" y2="348.0" stroke="#f0f6fc" stroke-width="1.5"><title>ML-DSA-65 · X25519MLKEM768 (+2 CAs) — Mobile 60 ms / 1% loss: p50 188.8 ms, p90 192.7 ms</title></line>
+<circle cx="431.6" cy="348.0" r="3" fill="#d95926" stroke="#0d1117" stroke-width="1"><title>ML-DSA-65 · X25519MLKEM768 (+2 CAs) — Mobile 60 ms / 1% loss: p50 188.8 ms, p90 192.7 ms</title></circle>
+<text x="438.6" y="352" font-size="10" fill="#9198a1">189 / 193</text>
+<text x="226" y="388" font-size="11" font-weight="600" fill="#f0f6fc" text-anchor="end">ML-DSA-87 · X25519MLKEM768 (+1 CA)</text>
+<rect x="236" y="370" width="313.1" height="12" rx="2" fill="#3987e5"><title>ML-DSA-87 · X25519MLKEM768 (+1 CA) — Transatlantic 100 ms: p50 308.5 ms (15 segs, 2 burst(s))</title></rect>
+<text x="555.1" y="380" font-size="10" fill="#f0f6fc">308.5 ms (2 bursts)</text>
+<rect x="236" y="386" width="191.8" height="12" rx="2" fill="#d95926" fill-opacity="0.88"><title>ML-DSA-87 · X25519MLKEM768 (+1 CA) — Mobile 60 ms / 1% loss: p50 188.9 ms, p90 192.6 ms</title></rect>
+<line x1="427.8" y1="392.0" x2="431.4" y2="392.0" stroke="#f0f6fc" stroke-width="1.5"><title>ML-DSA-87 · X25519MLKEM768 (+1 CA) — Mobile 60 ms / 1% loss: p50 188.9 ms, p90 192.6 ms</title></line>
+<circle cx="431.4" cy="392.0" r="3" fill="#d95926" stroke="#0d1117" stroke-width="1"><title>ML-DSA-87 · X25519MLKEM768 (+1 CA) — Mobile 60 ms / 1% loss: p50 188.9 ms, p90 192.6 ms</title></circle>
+<text x="438.4" y="396" font-size="10" fill="#9198a1">189 / 193</text>
+</svg>

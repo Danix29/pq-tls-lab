@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/Danix29/pq-tls-lab/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Danix29/pq-tls-lab/actions/workflows/ci.yml/badge.svg?style=flat-square"></a>
-  <a href="https://github.com/Danix29/pq-tls-lab/releases/tag/v1.1.0"><img alt="Release v1.1.0" src="https://img.shields.io/badge/release-v1.1.0-1f6feb?style=flat-square"></a>
+  <a href="https://github.com/Danix29/pq-tls-lab/releases/tag/v1.2.0"><img alt="Release v1.2.0" src="https://img.shields.io/badge/release-v1.2.0-1f6feb?style=flat-square"></a>
   <img alt="OpenSSL 3.5+" src="https://img.shields.io/badge/OpenSSL-3.5%2B-721412?style=flat-square">
   <img alt="Python 3.11+, standard library only" src="https://img.shields.io/badge/python-3.11%2B%20%C2%B7%20stdlib%20only-3776ab?style=flat-square">
   <img alt="FIPS 203 / 204" src="https://img.shields.io/badge/NIST-FIPS%20203%20%C2%B7%20FIPS%20204-555?style=flat-square">
@@ -29,7 +29,7 @@
 >
 > 1. **Hybrid key exchange is cheap and fixed.** `X25519` → `X25519MLKEM768` adds **+1,176 B** to the client and **+1,088 B** to the server, regardless of certificate type (identical on Windows 3.5.6 and Linux 3.5.10).
 > 2. **Authentication is where the bytes are.** With `X25519`, the server sends **756 B** with `ECDSA P-256` vs **9,119 B** with `ML-DSA-65` (**12.1×** more) on a self-signed leaf alone.
-> 3. **A single intermediate CA pushes `ML-DSA-65` past TCP `IW10`.** Leaf + 1 `ML-DSA-65` intermediate sends **15,837 B** (+5,630 B), crossing `14,600 B` (`IW10`, RFC 6928) and emitting **12 wire MSS segments** (`1,448 B` effective MSS) in a two-container MTU-1500 bridge capture.
+> 3. **A single intermediate CA pushes `ML-DSA-65` past TCP `IW10` — costing +1 full RTT.** Leaf + 1 `ML-DSA-65` intermediate sends **15,837 B** (+5,630 B, 12 wire MSS segments). Over an emulated **100 ms RTT** link (`MTU 1500`, real kernel TCP), `ML-DSA-65 (leaf)` finishes in **208.0 ms** (2 RTTs, 1 burst) while `ML-DSA-65 (+1 CA)` jumps to **306.6 ms** (3 RTTs, 2 bursts, **+98.6 ms**).
 > 4. **`ClientHello` crosses segment limits before the server does.** `X25519MLKEM768` (`1,388 B`) fits in 1 IPv4 Ethernet segment (`1,448 B` effective MSS) but exceeds IPv6 minimum-MTU MSS (`1,220 B`), while CNSA 2.0's `MLKEM1024` (`1,740 B`) and `SecP384r1MLKEM1024` (`1,837 B`) require **2 segments** even on IPv4 Ethernet.
 
 In short: post-quantum key exchange is cheap enough to deploy today; post-quantum *authentication*
@@ -43,6 +43,7 @@ standardizing [Merkle Tree Certificates](https://datatracker.ietf.org/doc/draft-
 - [Quick start](#quick-start)
 - [Certificate chains & IW10](#certificate-chains--iw10)
 - [ClientHello vs MTU & TCP segment captures](#clienthello-vs-mtu--tcp-segment-captures)
+- [Emulated WAN latency (RTT & packet loss)](#emulated-wan-latency-rtt--packet-loss)
 - [CPU throughput (loopback)](#cpu-throughput-loopback)
 - [How it works](#how-it-works)
 - [Verified against the standards](#verified-against-the-standards)
@@ -147,6 +148,35 @@ virtual frames; wire MSS segments are computed as `sum(ceil(pkt_payload_len / 14
 actual captured server packets. Notice that `Server flight B` matches `Server TLS B` to the exact
 single byte in every row (and even with idealized single-stream coalescing, `ceil(15,837 / 1,448) = 11`
 segments still exceeds `IW10`).
+
+## Emulated WAN latency (RTT & packet loss)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/wan-latency-dark.svg">
+  <img alt="Paired horizontal bar chart of TLS 1.3 handshake time (SYN to Finished) over emulated MTU-1500 L3 TUN links: Transatlantic 100 ms median clearly jumps from ~208 ms (2 RTTs, 1 burst) on ML-DSA-65 leaf to ~307 ms (3 RTTs, 2 bursts) with 1 intermediate CA; Mobile 60 ms with 1% loss shows median and p90 whisker." src="docs/wan-latency-light.svg" width="100%">
+</picture>
+
+Measured with **real Linux kernel TCP** inside paired `ip netns` namespaces connected by a pure-stdlib L3 `/dev/net/tun` link emulator ([`scripts/wan_bench.py`](scripts/wan_bench.py), `mtu=1500`, zero `veth` TSO coalescing, `max_seg_bytes=1,448 B`, `ip tcp_metrics flush` before every trial, deterministic seed `42`). Raw data: [`results/linux-openssl-3.5.10-wan.json`](results/linux-openssl-3.5.10-wan.json) · [`results/linux-openssl-3.5.10-wan.md`](results/linux-openssl-3.5.10-wan.md).
+
+| Scenario | LAN 1 ms | Regional 25 ms | Transatlantic 100 ms | Bursts (100 ms) | Server segs (100 ms) | Mobile 60 ms, 1% loss p50 (p90) |
+|---|--:|--:|--:|--:|--:|--:|
+| ECDSA P-256 · X25519 (leaf) | 7.3 ms | 57.7 ms | 205.3 ms | 1 | 1 | 125.1 (125.8) ms |
+| ECDSA P-256 · X25519MLKEM768 (leaf) | 8.2 ms | 57.7 ms | 206.1 ms | 1 | 2 | 125.5 (126.4) ms |
+| ECDSA P-256 · MLKEM1024 (leaf) | 7.7 ms | 56.5 ms | 205.7 ms | 1 | 2 | 125.8 (**1,145.6**) ms |
+| ML-DSA-65 · X25519MLKEM768 (leaf) | 8.9 ms | 60.6 ms | 208.0 ms | 1 | 8 | 128.1 (191.5) ms |
+| **ML-DSA-65 · X25519MLKEM768 (+1 CA)** | 10.1 ms | **83.4 ms** | **306.6 ms** | **2** | **12** | **186.9 (188.0) ms** |
+| **ML-DSA-65 · X25519MLKEM768 (+2 CAs)** | 12.6 ms | **87.3 ms** | **308.5 ms** | **2** | **15** | **188.8 (192.7) ms** |
+| **ML-DSA-87 · X25519MLKEM768 (+1 CA)** | 12.3 ms | **87.3 ms** | **308.5 ms** | **2** | **15** | **188.9 (192.6) ms** |
+
+What the wire confirms:
+- **Exact +1 RTT cliff across `IW10`:** at 25 ms RTT, latency jumps `60.6 → 83.4 ms` (`+22.8 ms`); at 100 ms RTT, it jumps `208.0 → 306.6 ms` (`+98.6 ms`); at 60 ms RTT (1% loss), the median jumps `128.1 → 186.9 ms` (`+58.8 ms`).
+- **1-second TCP RTO tails under 1% loss:** with `25` seeded trials, the 2-segment `MLKEM1024` `ClientHello` hit 3 RTO timeouts (`1,145.6–1,148.8 ms`, pushing `p90` to `1,145.6 ms`), and `ML-DSA-65 (+1 CA)` hit 2 RTOs (max `1,214.6 ms`, `13` total drops vs `3` on `ECDSA + X25519MLKEM768`).
+- **No `sch_netem` required** — reproduce in one command:
+  ```bash
+  docker run --rm --cap-add NET_ADMIN --cap-add SYS_ADMIN --device /dev/net/tun \
+    -v "$PWD:/lab:ro" -w /lab --entrypoint python3 pq-tls-lab \
+    scripts/wan_bench.py --stdout-json > wan.json
+  ```
 
 ## CPU throughput (loopback)
 
@@ -296,8 +326,8 @@ Key observations:
 > **Read these before quoting throughput or latency numbers from this repository.**
 >
 > - **Loopback throughput measures CPU only** (shared host CPU, no RTT or packet loss). In the Linux VM container, run-to-run spread reaches 22 % (`mldsa65 + X25519`: 186.3–231.8 hs/s), so small differences (<15 %) are noise. Absolute `hs/s` differs strongly across CPUs (compare relative ratios within one environment only).
-> - **No `tc netem` RTT/loss dataset yet:** `docker-compose.netem.yml` and `scripts/netem_capture.py` support `NETEM_ARGS`, but this build host's kernel omits `sch_netem`. Crossing `IW10` is therefore measured in bytes and wire MSS segments, not yet in WAN round trips.
-> - **Docker `veth` TSO/GSO is active** in the bridge capture (`tso_observed: true`), so wire segment counts are computed from captured packet payloads divided by the negotiated effective MSS (`1,448 B`).
+> - **L3 TUN WAN emulator instead of `tc netem`:** this build host's kernel omits `sch_netem`, so the WAN dataset runs real Linux kernel TCP across paired `ip netns` namespaces bridged by a pure-stdlib `/dev/net/tun` link emulator (`scripts/wan_bench.py`, FIFO delay, seeded uniform packet loss, no TSO coalescing, `ip tcp_metrics flush` before every trial). `docker-compose.netem.yml` remains available for hosts with `sch_netem`.
+> - **Docker `veth` TSO/GSO is active** in the bridge capture (`tso_observed: true`), so wire segment counts in the bridge table are computed from captured packet payloads divided by the negotiated effective MSS (`1,448 B`). The L3 TUN WAN capture has no TSO (`max_seg_bytes = 1,448 B`).
 > - **No SLH-DSA TLS 1.3 row:** OpenSSL 3.5.10 can generate SLH-DSA X.509 certificates (`slh-dsa-sha2-128f`), but `openssl s_server` rejects them in TLS 1.3 (`ssl_set_cert:unknown certificate type`).
 > - **ECDSA lengths jitter by ±1–2 B** because ASN.1 DER signatures have variable length. ML-DSA, Ed25519, and RSA sizes are fixed.
 > - **`s_time` ignores user `OPENSSL_CONF`** (overridden to pin the group) and reports whole seconds only; wall time includes a few ms of process startup. In the stack comparison, `s_time` runs in-container (`--network host`, startup excluded from `wall_seconds`) while `pqtls-rustls-client` runs directly on the host.
@@ -312,16 +342,17 @@ pqtls/
   latency.py             s_time throughput pinned via validated OPENSSL_CONF
   bench.py               CLI: matrix, --warmup, --bytes-only, --intermediates, JSON/MD
   chains.py              curated homogeneous, mixed & deep chain matrix vs IW10
-  plot.py                4 light/dark SVG chart sets (stdlib only)
+  plot.py                5 light/dark SVG chart sets (stdlib only)
 rust/
   Cargo.toml             pqtls-rustls-client (rustls 0.23 + aws-lc-rs)
   src/main.rs            single-group TLS 1.3 client with offline ClientHello unit tests
 scripts/
   netem_capture.py       Docker bridge tcpdump capture, stdlib PCAP parser, optional netem
+  wan_bench.py           L3 /dev/net/tun + ip netns WAN RTT & loss benchmark (no netem needed)
   compare_rustls.py      side-by-side OpenSSL 3.5.10 vs rustls 0.23 benchmark
-tests/                   22 unit & integration tests (FIPS 203/204, chains, plots)
-results/                 Linux 3.5.10 (matrix, chains, TCP segs, rustls) & Windows 3.5.6
-docs/                    8 generated SVGs (light/dark) & social preview
+tests/                   27 unit & integration tests (FIPS 203/204, chains, WAN, plots)
+results/                 Linux 3.5.10 (matrix, chains, TCP segs, WAN, rustls) & Windows 3.5.6
+docs/                    10 generated SVGs (light/dark) & social preview
 Dockerfile               reproducible Alpine 3.22 + OpenSSL 3.5 container
 docker-compose.netem.yml two-container MTU-1500 bridge setup
 pyproject.toml           PEP 621 metadata, `pqtls` entry point, ruff & mypy --strict config
@@ -333,7 +364,7 @@ pyproject.toml           PEP 621 metadata, `pqtls` entry point, ruff & mypy --st
 - [x] Size checks against FIPS 203/204, negative control for group pinning, `ruff` + `mypy --strict` + Alpine CI
 - [x] Certificate chains with 1–2 intermediate CAs (homogeneous and mixed `ECDSA`/`ML-DSA`) vs `IW10`
 - [x] Packet captures (pcap) & wire-MSS TCP segment counting on an MTU-1500 Docker bridge
-- [ ] Published `tc netem` RTT/loss dataset (run `docker-compose.netem.yml` on a kernel with `sch_netem`)
+- [x] Emulated WAN RTT & packet-loss dataset confirming the `IW10` extra-RTT cliff (L3 `/dev/net/tun` + `ip netns`)
 - [x] A Rust client on `rustls` (`aws-lc-rs`), to compare stacks
 
 ## References

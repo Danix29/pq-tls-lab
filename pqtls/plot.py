@@ -525,6 +525,171 @@ def chains_svg(
     return "\n".join(out) + "\n"
 
 
+def wan_latency_svg(wan_data: dict[str, Any], theme: str) -> str:
+    """Render paired WAN latency bars: Transatlantic 100 ms p50 vs Mobile 60 ms/1% p50–p90."""
+    t = THEMES[theme]
+    rows: list[dict[str, Any]] = list(wan_data["results"])
+    env: dict[str, Any] = wan_data.get("environment") or {}
+
+    left, right, top = 236, 118, 102
+    bar_h, row_h, group_gap = 12, 16, 12
+    plot_w = W - left - right
+
+    # Cap at 400 ms so 1 s TCP RTO tails don't squash the 200 -> 300 ms IW10 cliff;
+    # any p90 exceeding xmax is drawn with a clipped right arrow and its exact value.
+    xmax = 400
+    sx = plot_w / xmax
+
+    group_h = 2 * row_h
+    rows_h = len(rows) * group_h + max(0, len(rows) - 1) * group_gap
+    height = top + rows_h + 40
+
+    ver_s = " ".join(str(env.get("openssl", "OpenSSL 3.5")).split()[:2])
+    subtitle = (
+        f"Real kernel TCP over MTU-1500 L3 TUN ({ver_s}, fresh IW10 per trial). "
+        "Mobile whisker reaches p90."
+    )
+    out = _header(
+        W, height, t["surface"],
+        "TLS 1.3 handshake latency (SYN to Finished) over emulated WAN profiles, "
+        "showing the IW10 extra-RTT cliff at 100 ms RTT and p90 tail latency at 60 ms with 1% loss",
+        "Handshake time over emulated WAN (SYN to Finished)",
+        subtitle, t["text"], t["muted"],
+    )
+
+    # Legend
+    c_ta, c_mob = t["series"][0], t["series"][1]
+    out.append(f'<rect x="20" y="64" width="10" height="10" rx="2" fill="{c_ta}"/>')
+    out.append(
+        f'<text x="35" y="73" font-size="12" fill="{t["text"]}">'
+        "Transatlantic (100 ms, 0% loss) p50</text>"
+    )
+    out.append(f'<rect x="290" y="64" width="10" height="10" rx="2" fill="{c_mob}"/>')
+    out.append(
+        f'<text x="305" y="73" font-size="12" fill="{t["text"]}">'
+        "Mobile (60 ms, 1% loss) p50 (whisker: p90)</text>"
+    )
+
+    axis_y = top + rows_h + 4
+    for v in range(0, xmax + 1, 100):
+        x = left + v * sx
+        out.append(
+            f'<line x1="{x:.1f}" y1="{top - 6}" x2="{x:.1f}" y2="{axis_y}" '
+            f'stroke="{t["grid"]}" stroke-width="1"/>'
+        )
+        out.append(
+            f'<text x="{x:.1f}" y="{axis_y + 16}" font-size="11" fill="{t["muted"]}" '
+            f'text-anchor="middle">{v}</text>'
+        )
+    out.append(
+        f'<text x="{left + plot_w}" y="{axis_y + 31}" font-size="11" fill="{t["muted"]}" '
+        f'text-anchor="end">ms (SYN → Finished)</text>'
+    )
+
+    # 2 RTT and 3 RTT reference lines for the 100 ms profile.
+    for ref_ms, ref_label, ref_color in (
+        (200, "2 RTT (200 ms)", t["ref2"]),
+        (300, "3 RTT (300 ms)", t["ref"]),
+    ):
+        rx = left + ref_ms * sx
+        out.append(
+            f'<line x1="{rx:.1f}" y1="{top - 10}" x2="{rx:.1f}" y2="{axis_y}" '
+            f'stroke="{ref_color}" stroke-width="1.5" stroke-dasharray="5,3"/>'
+        )
+        anchor = "end" if ref_ms == 200 else "start"
+        dx = -4 if ref_ms == 200 else 4
+        out.append(
+            f'<text x="{rx + dx:.1f}" y="{top - 12}" font-size="10" font-weight="600" '
+            f'fill="{ref_color}" text-anchor="{anchor}">{escape(ref_label)}</text>'
+        )
+
+    y = top + 4
+    for r in rows:
+        lbl = str(r["label"])
+        profs = r["profiles"]
+        ta = profs.get("transatlantic_100ms")
+        mob = profs.get("mobile_60ms_1pct")
+        is_extra = ta is not None and float(ta["median_server_bursts"]) >= 2
+        weight = "600" if is_extra else "400"
+        out.append(
+            f'<text x="{left - 10}" y="{y + row_h + 2}" font-size="11" font-weight="{weight}" '
+            f'fill="{t["text"]}" text-anchor="end">{escape(lbl)}</text>'
+        )
+
+        if ta is not None:
+            p50 = float(ta["p50_ms"])
+            bursts = int(ta["median_server_bursts"])
+            segs = int(ta["median_server_segs"])
+            bw = min(p50, xmax) * sx
+            title = (
+                f"{lbl} — Transatlantic 100 ms: p50 {p50:.1f} ms "
+                f"({segs} segs, {bursts} burst(s))"
+            )
+            out.append(
+                f'<rect x="{left}" y="{y}" width="{bw:.1f}" height="{bar_h}" rx="2" fill="{c_ta}">'
+                f'<title>{escape(title)}</title></rect>'
+            )
+            suffix = f" ({bursts} bursts)" if bursts >= 2 else ""
+            out.append(
+                f'<text x="{left + bw + 6:.1f}" y="{y + bar_h - 2}" font-size="10" '
+                f'fill="{t["text"]}">{p50:.1f} ms{suffix}</text>'
+            )
+
+        if mob is not None:
+            my = y + row_h
+            p50_m = float(mob["p50_ms"])
+            p90_m = float(mob["p90_ms"])
+            bw_m = min(p50_m, xmax) * sx
+            clipped = p90_m > xmax
+            xp90 = left + min(p90_m, xmax) * sx
+            cy = my + bar_h / 2
+            title_m = (
+                f"{lbl} — Mobile 60 ms / 1% loss: p50 {p50_m:.1f} ms, p90 {p90_m:.1f} ms"
+            )
+            out.append(
+                f'<rect x="{left}" y="{my}" width="{bw_m:.1f}" height="{bar_h}" rx="2" '
+                f'fill="{c_mob}" fill-opacity="0.88"><title>{escape(title_m)}</title></rect>'
+            )
+            if clipped:
+                out.append(
+                    f'<line x1="{left + bw_m:.1f}" y1="{cy:.1f}" x2="{xp90 - 5:.1f}" '
+                    f'y2="{cy:.1f}" stroke="{t["text"]}" stroke-width="1.5" '
+                    f'stroke-dasharray="4,2"><title>{escape(title_m)}</title></line>'
+                )
+                out.append(
+                    f'<polygon points="{xp90:.1f},{cy:.1f} {xp90 - 7:.1f},{cy - 3.5:.1f} '
+                    f'{xp90 - 7:.1f},{cy + 3.5:.1f}" fill="{t["ref"]}">'
+                    f'<title>{escape(title_m)}</title></polygon>'
+                )
+                out.append(
+                    f'<text x="{xp90 + 6:.1f}" y="{my + bar_h - 2}" font-size="10" '
+                    f'font-weight="600" fill="{t["ref"]}">'
+                    f'{p50_m:.0f} / {p90_m:,.0f} (RTO)</text>'
+                )
+            else:
+                if xp90 > left + bw_m + 1:
+                    out.append(
+                        f'<line x1="{left + bw_m:.1f}" y1="{cy:.1f}" x2="{xp90:.1f}" '
+                        f'y2="{cy:.1f}" stroke="{t["text"]}" stroke-width="1.5">'
+                        f'<title>{escape(title_m)}</title></line>'
+                    )
+                    out.append(
+                        f'<circle cx="{xp90:.1f}" cy="{cy:.1f}" r="3" fill="{c_mob}" '
+                        f'stroke="{t["surface"]}" stroke-width="1">'
+                        f'<title>{escape(title_m)}</title></circle>'
+                    )
+                label_x = max(left + bw_m, xp90) + 7
+                out.append(
+                    f'<text x="{label_x:.1f}" y="{my + bar_h - 2}" font-size="10" '
+                    f'fill="{t["muted"]}">{p50_m:.0f} / {p90_m:.0f}</text>'
+                )
+
+        y += group_h + group_gap
+
+    out.append("</svg>")
+    return "\n".join(out) + "\n"
+
+
 def main(argv: list[str] | None = None) -> int:
     doc = (__doc__ or "").splitlines()[0]
     ap = argparse.ArgumentParser(prog="python -m pqtls.plot", description=doc)
@@ -532,6 +697,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("outdir", type=Path, help="directory to write SVG charts into")
     ap.add_argument(
         "--chains", type=Path, default=None, help="optional chains JSON from pqtls.chains"
+    )
+    ap.add_argument(
+        "--wan", type=Path, default=None, help="optional WAN JSON from scripts/wan_bench.py"
     )
     args = ap.parse_args(argv)
 
@@ -564,6 +732,13 @@ def main(argv: list[str] | None = None) -> int:
         for theme in THEMES:
             path = args.outdir / f"chain-bytes-{theme}.svg"
             path.write_text(chains_svg(crows, theme, env=cenv), encoding="utf-8")
+            print(f"wrote {path}")
+
+    if args.wan is not None:
+        wdata = json.loads(args.wan.read_text(encoding="utf-8"))
+        for theme in THEMES:
+            path = args.outdir / f"wan-latency-{theme}.svg"
+            path.write_text(wan_latency_svg(wdata, theme), encoding="utf-8")
             print(f"wrote {path}")
     return 0
 
