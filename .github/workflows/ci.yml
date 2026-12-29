@@ -19,7 +19,7 @@ jobs:
         run: pip install ruff mypy
       - name: Lint and type-check
         run: |
-          ruff check pqtls tests
+          ruff check pqtls tests scripts
           mypy pqtls
 
   test:
