@@ -21,6 +21,14 @@ SIG_ALGS: dict[str, tuple[str, ...]] = {
     "mldsa87": ("-newkey", "mldsa87"),
 }
 
+# OpenSSL 3.5 generates X.509 SLH-DSA certificates via `openssl req`, though `s_server`
+# rejects them in TLS 1.3 (`ssl_set_cert:unknown certificate type`). Kept separate so
+# FIPS 205 certificate DER sizes can still be measured reproducibly without breaking TLS runs.
+SLH_DSA_CERT_ONLY_ALGS: dict[str, tuple[str, ...]] = {
+    "slh-dsa-sha2-128s": ("-newkey", "slh-dsa-sha2-128s"),
+    "slh-dsa-sha2-128f": ("-newkey", "slh-dsa-sha2-128f"),
+}
+
 _PEM_BLOCK_RE = re.compile(r"-----BEGIN [^-]+-----(.*?)-----END [^-]+-----", re.S)
 
 
@@ -160,3 +168,19 @@ async def make_credential(
         ca_file=root_crt,
         chain_der_len=chain_der,
     )
+
+
+async def make_slh_dsa_cert_der_len(openssl: OpenSSL, alg: str, workdir: Path) -> int:
+    """Generate a self-signed FIPS 205 X.509 certificate and return its DER byte length."""
+    if alg not in SLH_DSA_CERT_ONLY_ALGS:
+        raise ValueError(
+            f"unknown SLH-DSA cert-only algorithm {alg!r}; "
+            f"choose from {sorted(SLH_DSA_CERT_ONLY_ALGS)}"
+        )
+    cert, key = workdir / f"{alg}.crt", workdir / f"{alg}.key"
+    await openssl.run(
+        "req", "-x509", *SLH_DSA_CERT_ONLY_ALGS[alg],
+        "-keyout", key, "-out", cert, "-nodes",
+        "-subj", "/CN=localhost", "-days", "1",
+    )
+    return pem_der_len(cert.read_text(encoding="utf-8"))

@@ -1,7 +1,8 @@
 """Measure TLS 1.3 handshake size and throughput for each (signature, key-exchange group) pair.
 
 Usage:
-    python -m pqtls.bench [--groups G1,G2] [--sigs S1,S2] [--intermediates N] [--ca-sig ALG]
+    python -m pqtls.bench [--groups G1,G2] [--sigs S1,S2] [--chain-depth {1,2,3}]
+                          [--intermediates N] [--ca-sig ALG]
                           [--seconds N] [--runs N] [--warmup N] [--bytes-only] [--out FILE]
 """
 from __future__ import annotations
@@ -23,6 +24,7 @@ from .latency import Throughput, throughput
 from .openssl import OpenSSL, find_openssl
 
 DEFAULT_GROUPS = ("X25519", "secp256r1", "X25519MLKEM768", "SecP256r1MLKEM768", "MLKEM768")
+OPTIONAL_GROUPS = ("MLKEM1024", "SecP384r1MLKEM1024")
 DEFAULT_SIGS = ("ecdsa-p256", "ed25519", "rsa-2048", "mldsa44", "mldsa65", "mldsa87")
 
 
@@ -229,13 +231,22 @@ def _non_negative(value: str) -> int:
     return n
 
 
-def main(argv: list[str] | None = None) -> int:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     doc = (__doc__ or "").splitlines()[0]
     ap = argparse.ArgumentParser(prog="python -m pqtls.bench", description=doc)
     ap.add_argument("--groups", type=_csv, default=list(DEFAULT_GROUPS))
     ap.add_argument("--sigs", type=lambda v: _csv(v, tuple(SIG_ALGS)), default=list(DEFAULT_SIGS))
-    ap.add_argument("--intermediates", type=int, choices=[0, 1, 2], default=0,
-                    help="intermediate CAs between offline root and leaf (0 = self-signed leaf)")
+    ap.add_argument(
+        "--intermediates", type=int, choices=[0, 1, 2], default=None,
+        help="intermediate CAs between offline root and leaf (0 = self-signed leaf)",
+    )
+    ap.add_argument(
+        "--chain-depth", type=int, choices=[1, 2, 3], default=None,
+        help=(
+            "certificate chain depth: 1 = self-signed leaf, 2 = leaf + 1 intermediate CA, "
+            "3 = leaf + 2 intermediate CAs (alias for --intermediates 0/1/2)"
+        ),
+    )
     ap.add_argument("--ca-sig", choices=tuple(SIG_ALGS), default=None,
                     help="signature algorithm for root/intermediate CAs (default: same as leaf)")
     ap.add_argument("--seconds", type=_positive, default=3, help="duration of each s_time run")
@@ -246,6 +257,19 @@ def main(argv: list[str] | None = None) -> int:
                     help="measure handshake byte sizes only (skip s_time throughput)")
     ap.add_argument("--out", type=Path, help="write JSON results here")
     args = ap.parse_args(argv)
+    if args.chain_depth is not None:
+        depth_intermediates = args.chain_depth - 1
+        if args.intermediates is not None and args.intermediates != depth_intermediates:
+            ap.error("--chain-depth and --intermediates conflict; pass only one")
+        args.intermediates = depth_intermediates
+    elif args.intermediates is None:
+        args.intermediates = 0
+    args.chain_depth = args.intermediates + 1
+    return args
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
     return asyncio.run(_main(args))
 
 

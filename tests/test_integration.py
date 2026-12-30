@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from pqtls.certs import make_credential
+from pqtls.certs import make_credential, make_slh_dsa_cert_der_len
 from pqtls.handshake import TLSServer, handshake
 from pqtls.latency import throughput
 from pqtls.openssl import OpenSSLError, find_openssl
@@ -98,6 +98,13 @@ class Handshake(unittest.IsolatedAsyncioTestCase):
             server.group = "X25519"
             with self.assertRaises(OpenSSLError):
                 await throughput(OPENSSL, server, 1, self.workdir)
+
+    async def test_slh_dsa_cert_der_sizes_exceed_fips205_sig(self) -> None:
+        assert OPENSSL is not None
+        for alg, sig_len in (("slh-dsa-sha2-128s", 7856), ("slh-dsa-sha2-128f", 17088)):
+            with self.subTest(alg=alg):
+                der_len = await make_slh_dsa_cert_der_len(OPENSSL, alg, self.workdir)
+                self.assertGreater(der_len, sig_len)
 
 
 if __name__ == "__main__":

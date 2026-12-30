@@ -20,7 +20,7 @@ jobs:
       - name: Lint and type-check
         run: |
           ruff check pqtls tests scripts
-          mypy pqtls scripts
+          mypy --strict pqtls scripts
 
   test:
     # Alpine 3.22 ships OpenSSL 3.5, the first release with ML-KEM/ML-DSA in the default provider.
@@ -40,6 +40,7 @@ jobs:
         run: |
           python3 -m pqtls --sigs ecdsa-p256,mldsa65 --groups X25519,X25519MLKEM768 --seconds 1 --runs 1
           python3 -m pqtls --sigs mldsa65 --groups X25519MLKEM768 --intermediates 1 --bytes-only
+          python3 -m pqtls --sigs mldsa65 --groups X25519MLKEM768 --chain-depth 2 --ca-sig ecdsa-p256 --bytes-only
           python3 -m pqtls.chains
 
   rust:

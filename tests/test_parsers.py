@@ -1,8 +1,8 @@
 """Unit tests for the s_client / s_time output parsers (no OpenSSL needed)."""
 import unittest
 
-from pqtls.bench import Measurement, to_markdown
-from pqtls.certs import pem_chain_der_lens, pem_der_len
+from pqtls.bench import OPTIONAL_GROUPS, Measurement, parse_args, to_markdown
+from pqtls.certs import SIG_ALGS, SLH_DSA_CERT_ONLY_ALGS, pem_chain_der_lens, pem_der_len
 from pqtls.handshake import parse_s_client, parse_verify_code
 from pqtls.latency import Throughput, client_conf, parse_s_time
 from pqtls.openssl import OpenSSLError, parse_version
@@ -134,6 +134,27 @@ class Misc(unittest.TestCase):
         md_full = to_markdown([full])
         self.assertIn("min–max", md_full)
         self.assertIn("1100.0 (1000.0–1200.0)", md_full)
+
+    def test_bench_cli_chain_depth_alias_and_conflict(self) -> None:
+        a = parse_args([])
+        self.assertEqual((a.intermediates, a.chain_depth), (0, 1))
+        for depth, expected in ((1, 0), (2, 1), (3, 2)):
+            with self.subTest(depth=depth):
+                parsed = parse_args(["--chain-depth", str(depth)])
+                self.assertEqual(parsed.intermediates, expected)
+        a_int = parse_args(["--intermediates", "1"])
+        self.assertEqual((a_int.intermediates, a_int.chain_depth), (1, 2))
+        a_same = parse_args(["--chain-depth", "2", "--intermediates", "1"])
+        self.assertEqual(a_same.intermediates, 1)
+        with self.assertRaises(SystemExit):
+            parse_args(["--chain-depth", "3", "--intermediates", "0"])
+        self.assertIn("MLKEM1024", OPTIONAL_GROUPS)
+        self.assertIn("SecP384r1MLKEM1024", OPTIONAL_GROUPS)
+
+    def test_slh_dsa_cert_only_algs_registered(self) -> None:
+        for alg in ("slh-dsa-sha2-128s", "slh-dsa-sha2-128f"):
+            self.assertIn(alg, SLH_DSA_CERT_ONLY_ALGS)
+            self.assertNotIn(alg, SIG_ALGS)
 
 
 if __name__ == "__main__":
